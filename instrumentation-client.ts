@@ -11,6 +11,14 @@ if (token) {
     ui_host: "https://us.posthog.com",
     defaults: "2026-08-30",
     person_profiles: "identified_only", // visitors stay anonymous
+    // The twin's invite link carries a key (?k=...). Keep it out of analytics.
+    before_send: (event) => {
+      for (const prop of ["$current_url", "$initial_current_url", "$session_entry_url", "$referrer"]) {
+        const value = event?.properties?.[prop];
+        if (typeof value === "string" && value.includes("k=")) event!.properties[prop] = value.replace(/([?&])k=[^&#]*/g, "$1k=hidden");
+      }
+      return event;
+    },
   });
 } else if (process.env.NODE_ENV !== "production") {
   throw new Error(

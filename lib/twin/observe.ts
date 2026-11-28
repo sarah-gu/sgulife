@@ -73,6 +73,37 @@ export function recordExchange(x: Exchange): void {
   }
 }
 
+export type Vote = {
+  visitorId: string; // the page's random id for this visit
+  choice: "sonnet" | "finetune"; // which twin they said sounds more like her
+  label: "A" | "B"; // what that twin was called on their screen (the order is random per visitor)
+  sentToSonnet: number; // texts they sent each twin before voting
+  sentToFinetune: number;
+};
+
+/** Queues one vote from the A/B game as a "twin_vote" event. Never throws. */
+export function recordVote(v: Vote): void {
+  const ph = posthog();
+  if (!ph) return;
+  try {
+    ph.capture({
+      distinctId: v.visitorId,
+      event: "twin_vote",
+      properties: {
+        twin_vote_choice: v.choice,
+        twin_vote_label: v.label,
+        twin_vote_texts_to_sonnet: v.sentToSonnet,
+        twin_vote_texts_to_finetune: v.sentToFinetune,
+        twin_vote_tried_both: v.sentToSonnet > 0 && v.sentToFinetune > 0,
+        $process_person_profile: false,
+        $geoip_disable: true,
+      },
+    });
+  } catch (err) {
+    console.error("twin: could not queue vote event", err);
+  }
+}
+
 /** Sends anything queued. Call after the response; waits briefly and swallows failures. */
 export async function flushExchanges(): Promise<void> {
   if (!client) return;

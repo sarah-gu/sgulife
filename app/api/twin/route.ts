@@ -9,7 +9,7 @@ import { timingSafeEqual } from "node:crypto";
 import { tmpdir } from "node:os";
 import Anthropic from "@anthropic-ai/sdk";
 import { after } from "next/server";
-import { flushExchanges, recordExchange } from "@/lib/twin/observe";
+import { flushExchanges, recordExchange, recordVote } from "@/lib/twin/observe";
 import { twinSystemPrompt, twinUserMessage, type TwinTurn } from "@/lib/twin/prompt";
 
 export const runtime = "nodejs";
@@ -231,6 +231,26 @@ export async function POST(req: Request) {
   if (!allowed(clientIp(req))) return json({ error: "slow down" }, 429);
 
   const body = await readBody(req);
+
+  // A vote from the A/B game on the invite page: which twin sounds more like her.
+  const vote = (body as { vote?: unknown } | null)?.vote as { choice?: unknown; label?: unknown; sent?: { sonnet?: unknown; finetune?: unknown } } | undefined;
+  if (vote) {
+    const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(999, Math.floor(n))) : 0);
+    const cid = (body as { cid?: unknown }).cid;
+    if ((PROD && !invited(body)) || (vote.choice !== "sonnet" && vote.choice !== "finetune") || (vote.label !== "A" && vote.label !== "B")) {
+      return json({ error: "bad request" }, 400);
+    }
+    recordVote({
+      visitorId: typeof cid === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(cid) ? cid : crypto.randomUUID(),
+      choice: vote.choice,
+      label: vote.label,
+      sentToSonnet: count(vote.sent?.sonnet),
+      sentToFinetune: count(vote.sent?.finetune),
+    });
+    after(flushExchanges);
+    return json({ ok: true });
+  }
+
   const turns = parseTurns(body);
   if (!turns) return json({ error: "bad request" }, 400);
 

@@ -61,7 +61,14 @@ function TapbackBadge({ kind }: { kind: Tapback }) {
 
 const TAPBACK_PREVIEW: Record<Tapback, string> = { heart: "Loved", "!!": "Emphasized", haha: "Laughed at", like: "Liked", "?": "Questioned" };
 
-export default function TwinChat({ variant = "sonnet", inviteKey = "" }: { variant?: TwinVariant; inviteKey?: string }) {
+type Props = {
+  variant?: TwinVariant;
+  inviteKey?: string;
+  /** Called each time the visitor sends a text (the A/B game counts them). */
+  onSent?: (variant: TwinVariant) => void;
+};
+
+export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }: Props) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
@@ -191,13 +198,14 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "" }: { varia
     const text = draft.trim().slice(0, 300);
     if (!text) return;
     const mine: Msg = { id: nextId.current++, from: "visitor", text };
+    onSent?.(variant);
     setDraft("");
     setStatus("Delivered");
     setMsgs((m) => [...m, mine]);
     latest.current = [...latest.current, mine];
     if (field.current) field.current.style.height = "auto";
     void reply();
-  }, [draft, reply]);
+  }, [draft, reply, onSent, variant]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
