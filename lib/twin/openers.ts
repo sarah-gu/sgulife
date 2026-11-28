@@ -7,7 +7,7 @@ export const OPENERS: string[][] = [
   ["did u take the weekend off"], // one of her real openers, verbatim
   ["do u use claude or codex rn", "curious what ppl r on"], // written; she has texted about switching between them
   ["what are ur plans for the wknd?"], // one of her real openers, verbatim
-  ["omg there are peppermint bark barebelld ??"], // one of her real openers, verbatim (typo hers)
+  ["lunch or din sometime?"], // one of her real openers, verbatim
   ["r u in sf or nyc these days??"], // adapted from a real text of hers
   ["do u run", "im training for a half rn"], // written; she is training for a half marathon
   ["did u watch anything good recently", "i need recs"], // written in her pattern
