@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import TwinChat from "@/components/twin/TwinChat";
+import TwinSwitch from "@/components/twin/TwinSwitch";
 
 export const metadata: Metadata = {
   title: "Sarah Gu",
@@ -24,5 +24,7 @@ export const viewport: Viewport = {
 };
 
 export default function TwinPage() {
-  return <TwinChat />;
+  // Everyone gets the Sonnet twin. An invite link adds a switch to the fine-tuned one (see
+  // TwinSwitch.tsx); local development always shows the switch.
+  return <TwinSwitch always={process.env.NODE_ENV !== "production"} />;
 }

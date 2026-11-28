@@ -56,14 +56,14 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px 22px;
+  padding: calc(env(safe-area-inset-top) + var(--twin-switch, 0px) + 8px) 12px 22px; /* --twin-switch: room for the pill in TwinSwitch.tsx */
   background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 52%, transparent 100%);
   pointer-events: none;
 }
 .header > * { pointer-events: auto; }
 .back, .video {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 8px);
+  top: calc(env(safe-area-inset-top) + var(--twin-switch, 0px) + 8px);
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -97,7 +97,7 @@
 .chev { color: var(--muted); }
 
 .scroller { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.thread { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: calc(env(safe-area-inset-top) + 104px) 14px 6px; }
+.thread { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: calc(env(safe-area-inset-top) + var(--twin-switch, 0px) + 104px) 14px 6px; }
 
 .stamp { align-self: center; text-align: center; font-size: 11px; line-height: 1.35; color: var(--muted); margin: 10px 0 12px; }
 .stamp b { display: block; font-weight: 600; }

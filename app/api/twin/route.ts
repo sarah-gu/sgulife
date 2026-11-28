@@ -5,6 +5,7 @@
 // on the logged-in Claude plan instead. That path never runs in production.
 
 import { spawn } from "node:child_process";
+import { timingSafeEqual } from "node:crypto";
 import { tmpdir } from "node:os";
 import Anthropic from "@anthropic-ai/sdk";
 import { after } from "next/server";
@@ -115,6 +116,73 @@ async function readBody(req: Request): Promise<unknown | null> {
 
 const DEV_USE_PLAN = process.env.NODE_ENV !== "production" && process.env.TWIN_DEV_USE_PLAN === "1";
 
+// A second, fine-tuned twin for people Sarah invites. She shares a link, twin.sgu.life/?k=<key>;
+// the page then shows a switch and sends the key with each request for this model. Deployed, it
+// answers only when both of these are set and the request carries the right key:
+//   TINKER_API_KEY      her Tinker key, server side only
+//   TWIN_FINETUNE_KEY   the invite key, at least 24 characters
+// Everyone else gets the Sonnet twin. In local development the switch is always shown and no key
+// is needed; without the Tinker key it falls back to ~/Projects/voice-model/ui/chat_server.py.
+const PROD = process.env.NODE_ENV === "production";
+const TINKER_URL = "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions";
+const TINKER_KEY = process.env.TINKER_API_KEY ?? "";
+// The checkpoint that answers: the cleaned run of 2026-11-28 (10,911 conversations, one pass), after
+// three red-team rounds. To change models, replace this path; it is useless to anyone without the Tinker key.
+const FINETUNE_MODEL = "tinker://778a20d9-ac46-5de7-a2c8-b9d900a150a1:train:0/sampler_weights/final";
+const FINETUNE_HOSTED = Boolean(TINKER_KEY);
+const FINETUNE_KEY = process.env.TWIN_FINETUNE_KEY ?? "";
+
+/** True when the request carries the invite key. Compared in constant time. */
+function invited(body: unknown): boolean {
+  const key = (body as { key?: unknown } | null)?.key;
+  if (FINETUNE_KEY.length < 24 || typeof key !== "string") return false;
+  const a = Buffer.from(key), b = Buffer.from(FINETUNE_KEY);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+const FINETUNE_LOCAL_URL = PROD ? null : (process.env.TWIN_FINETUNE_URL ?? "http://127.0.0.1:4478");
+
+/** One reply from the fine-tuned model. Turns become alternating messages, the shape it was trained on. */
+async function viaFinetune(turns: TwinTurn[]): Promise<string> {
+  const history: { role: "user" | "assistant"; content: string }[] = [];
+  for (const t of turns) {
+    if (t.from === "sarah" && TAPBACK.test(t.text)) continue; // it was not trained on tapback lines
+    const role = t.from === "sarah" ? "assistant" : "user";
+    const last = history[history.length - 1];
+    if (last?.role === role) last.content += "\n" + t.text;
+    else history.push({ role, content: t.text });
+  }
+  if (!FINETUNE_HOSTED) {
+    if (!FINETUNE_LOCAL_URL) throw new Error("fine-tune is not configured");
+    const res = await fetch(`${FINETUNE_LOCAL_URL}/api/reply`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ history, tag: "friend", name: "Maya", checkpoint: "best" }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    const data = (await res.json()) as { text?: string; error?: string };
+    if (!res.ok || !data.text) throw new Error(data.error ?? `fine-tune server returned ${res.status}`);
+    return data.text;
+  }
+  // Tinker's OpenAI-compatible endpoint applies the model's own chat format, so this is the same
+  // prompt the model was trained on: one system line, then the conversation.
+  const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Los_Angeles" });
+  const res = await fetch(TINKER_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${TINKER_KEY}` },
+    body: JSON.stringify({
+      model: FINETUNE_MODEL,
+      temperature: 0.8,
+      max_tokens: 200,
+      messages: [{ role: "system", content: `You are Sarah, texting Maya (a friend) one on one. It is ${month}.` }, ...history],
+    }),
+    signal: AbortSignal.timeout(25_000),
+  });
+  const data = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string | null } }[] } | null;
+  const text = data?.choices?.[0]?.message?.content?.trim();
+  if (!res.ok || !text) throw new Error(`Tinker returned ${res.status}`); // never log the body: it can echo private text
+  return text;
+}
+
 /** Dev only: one reply through the `claude` CLI, with no tools and none of the machine's instructions. */
 function viaClaudeCli(system: string, prompt: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -175,6 +243,11 @@ export async function POST(req: Request) {
   after(flushExchanges); // send analytics once the reply is on its way
 
   try {
+    if ((body as { variant?: unknown }).variant === "finetune") {
+      if (PROD && !(FINETUNE_HOSTED && invited(body))) return json({ error: "bad request" }, 400);
+      // Nothing from this model is recorded to analytics.
+      return json(toReply(await viaFinetune(turns)));
+    }
     if (DEV_USE_PLAN) {
       const reply = toReply(await viaClaudeCli(twinSystemPrompt(), twinUserMessage(turns)));
       record(reply);

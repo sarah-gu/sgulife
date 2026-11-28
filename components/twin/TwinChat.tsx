@@ -8,6 +8,8 @@ import styles from "./twin.module.css";
 type Tapback = "heart" | "!!" | "haha" | "like" | "?";
 type Msg = { id: number; from: "visitor" | "sarah"; text: string; failed?: boolean; reaction?: Tapback };
 type Reply = { reaction: Tapback | null; texts: string[] };
+/** Which model answers. "finetune" is the invite-only second twin; see TwinSwitch.tsx. */
+export type TwinVariant = "sonnet" | "finetune";
 
 const AVATAR = "/sgu/sarahgu.jpg";
 const BURST_WAIT_MS = 1100; // wait this long after the visitor's last text before replying
@@ -59,7 +61,7 @@ function TapbackBadge({ kind }: { kind: Tapback }) {
 
 const TAPBACK_PREVIEW: Record<Tapback, string> = { heart: "Loved", "!!": "Emphasized", haha: "Laughed at", like: "Liked", "?": "Questioned" };
 
-export default function TwinChat() {
+export default function TwinChat({ variant = "sonnet", inviteKey = "" }: { variant?: TwinVariant; inviteKey?: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
@@ -148,7 +150,7 @@ export default function TwinChat() {
       const pending = fetch("/api/twin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ turns, cid: visitId() }),
+        body: JSON.stringify({ turns, cid: visitId(), ...(variant === "finetune" ? { variant, ...(inviteKey ? { key: inviteKey } : {}) } : {}) }),
         signal: ctl.signal,
       });
       await sleep(500, ctl.signal);
@@ -183,7 +185,7 @@ export default function TwinChat() {
         return m.map((x, i) => (i === last ? { ...x, failed: true } : x));
       });
     }
-  }, []);
+  }, [variant, inviteKey]);
 
   const send = useCallback(() => {
     const text = draft.trim().slice(0, 300);
