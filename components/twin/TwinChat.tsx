@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import posthog from "posthog-js";
 import { OPENERS } from "@/lib/twin/openers";
+import { visitorId } from "@/lib/twin/visitor";
 import styles from "./twin.module.css";
 
 type Tapback = "heart" | "!!" | "haha" | "like" | "?";
@@ -64,27 +64,17 @@ const TAPBACK_PREVIEW: Record<Tapback, string> = { heart: "Loved", "!!": "Emphas
 type Props = {
   variant?: TwinVariant;
   inviteKey?: string;
-  /** Called each time the visitor sends a text (the A/B game counts them). */
-  onSent?: (variant: TwinVariant) => void;
+  /** Called each time this twin answers a text (the A/B game counts them). */
+  onAnswered?: (variant: TwinVariant) => void;
 };
 
-export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }: Props) {
+export default function TwinChat({ variant = "sonnet", inviteKey = "", onAnswered }: Props) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
   const [status, setStatus] = useState<"" | "Delivered" | "Not Delivered">("");
   const [started, setStarted] = useState("");
   const nextId = useRef(1);
-  // Id for this visit, so its exchanges group together in analytics. It is the visitor's anonymous
-  // analytics id when analytics is running, which ties the conversation to their page views.
-  const visit = useRef("");
-  const visitId = () => {
-    if (!visit.current) {
-      const fromAnalytics = posthog.__loaded ? posthog.get_distinct_id() : "";
-      visit.current = /^[a-zA-Z0-9-]{8,64}$/.test(fromAnalytics) ? fromAnalytics : crypto.randomUUID();
-    }
-    return visit.current;
-  };
   const run = useRef<AbortController | null>(null);
   const latest = useRef<Msg[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -157,7 +147,7 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }:
       const pending = fetch("/api/twin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ turns, cid: visitId(), ...(variant === "finetune" ? { variant, ...(inviteKey ? { key: inviteKey } : {}) } : {}) }),
+        body: JSON.stringify({ turns, cid: visitorId(), ...(variant === "finetune" ? { variant, ...(inviteKey ? { key: inviteKey } : {}) } : {}) }),
         signal: ctl.signal,
       });
       await sleep(500, ctl.signal);
@@ -165,6 +155,7 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }:
       const res = await pending;
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as Reply;
+      onAnswered?.(variant);
       if (data.reaction) {
         setTyping(false);
         await sleep(350, ctl.signal);
@@ -192,13 +183,12 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }:
         return m.map((x, i) => (i === last ? { ...x, failed: true } : x));
       });
     }
-  }, [variant, inviteKey]);
+  }, [variant, inviteKey, onAnswered]);
 
   const send = useCallback(() => {
     const text = draft.trim().slice(0, 300);
     if (!text) return;
     const mine: Msg = { id: nextId.current++, from: "visitor", text };
-    onSent?.(variant);
     setDraft("");
     setStatus("Delivered");
     setMsgs((m) => [...m, mine]);
@@ -208,7 +198,7 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }:
       field.current.focus(); // keep the phone keyboard up after sending, like Messages does
     }
     void reply();
-  }, [draft, reply, onSent, variant]);
+  }, [draft, reply]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

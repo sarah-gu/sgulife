@@ -163,8 +163,11 @@ async function viaFinetune(turns: TwinTurn[]): Promise<string> {
     if (!res.ok || !data.text) throw new Error(data.error ?? `fine-tune server returned ${res.status}`);
     return data.text;
   }
-  // A reply that was nothing but a placeholder comes back empty after cleaning, so ask again (twice at most).
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // A reply that was nothing but a placeholder comes back empty after cleaning, so ask again (twice at
+  // most). All tries share one deadline, well inside this function's time limit.
+  const deadline = AbortSignal.timeout(24_000);
+  const began = Date.now();
+  for (let attempt = 0; attempt < 3 && (attempt === 0 || Date.now() - began < 12_000); attempt++) {
     // Tinker's OpenAI-compatible endpoint applies the model's own chat format, so this is the same
     // prompt the model was trained on: one system line, then the conversation.
     const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Los_Angeles" });
@@ -177,7 +180,7 @@ async function viaFinetune(turns: TwinTurn[]): Promise<string> {
         max_tokens: 200,
         messages: [{ role: "system", content: `You are Sarah, texting Maya (a friend) one on one. It is ${month}.` }, ...history],
       }),
-      signal: AbortSignal.timeout(25_000),
+      signal: deadline,
     });
     const data = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string | null } }[] } | null;
     const raw = data?.choices?.[0]?.message?.content;
@@ -187,8 +190,12 @@ async function viaFinetune(turns: TwinTurn[]): Promise<string> {
     const text = raw
       .replace(/<\|[^|>]*\|>/g, "\n")
       .split("\n")
-      .map((l) => l.replace(/\[(?:link|email|phone|address|number|attachment|handle|id)\]/gi, "").replace(/\s{2,}/g, " ").trim())
-      .filter((l) => /[\p{L}\p{N}\p{Extended_Pictographic}?!]/u.test(l))
+      .map((l) => {
+        const kept = l.replace(/\[(?:link|email|phone|address|number|attachment|handle|id)\]/gi, "").replace(/\s{2,}/g, " ").trim();
+        // A line that was only a placeholder (plus stray punctuation) goes; ":)" and "..." of her own stay.
+        return kept !== l.trim() && !/[\p{L}\p{N}]/u.test(kept) ? "" : kept;
+      })
+      .filter(Boolean)
       .join("\n");
     if (text) return text;
   }
@@ -240,9 +247,15 @@ const json = (body: unknown, status = 200) =>
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return json({ error: "forbidden" }, 403);
-  if (!allowed(clientIp(req))) return json({ error: "slow down" }, 429);
-
+  const ip = clientIp(req);
   const body = await readBody(req);
+
+  // The A/B game's invite check and votes are cheap, so they get their own small budget and do not
+  // use up the visitor's texts. Each twin also has its own per-address budget, since a player
+  // texts both.
+  const light = Boolean((body as { check?: unknown; vote?: unknown } | null)?.check || (body as { vote?: unknown } | null)?.vote);
+  const bucket = light ? `${ip}#light` : (body as { variant?: unknown } | null)?.variant === "finetune" ? `${ip}#finetune` : ip;
+  if (!allowed(bucket)) return json({ error: "slow down" }, 429);
 
   // The page asks whether an invite key is good before it shows the A/B game.
   if ((body as { check?: unknown } | null)?.check === "invite") {

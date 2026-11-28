@@ -77,7 +77,7 @@ export type Vote = {
   visitorId: string; // the page's random id for this visit
   choice: "sonnet" | "finetune"; // which twin they said sounds more like her
   label: "A" | "B"; // what that twin was called on their screen (the order is random per visitor)
-  sentToSonnet: number; // texts they sent each twin before voting
+  sentToSonnet: number; // texts each twin had answered when they voted
   sentToFinetune: number;
 };
 

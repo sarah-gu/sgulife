@@ -8,7 +8,7 @@
 // Local development always shows the game.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import posthog from "posthog-js";
+import { visitorId } from "@/lib/twin/visitor";
 import TwinChat, { type TwinVariant } from "./TwinChat";
 
 const BOTH: TwinVariant[] = ["sonnet", "finetune"];
@@ -44,7 +44,7 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
   const [voting, setVoting] = useState(false);
   const [voted, setVoted] = useState<"" | "A" | "B">("");
   const [changing, setChanging] = useState(false);
-  const sent = useRef<Record<TwinVariant, number>>({ sonnet: 0, finetune: 0 });
+  const answered = useRef<Record<TwinVariant, number>>({ sonnet: 0, finetune: 0 }); // texts each twin has answered
 
   useEffect(() => {
     try {
@@ -60,8 +60,9 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
       if (key && !always) {
         // Only a key the server accepts turns the game on; a wrong or expired link gets the normal twin.
         fetch("/api/twin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ check: "invite", key }) })
-          .then((r) => r.json())
-          .then((d: { ok?: boolean }) => {
+          .then(async (r) => {
+            if (!r.ok) return; // rate limited or a server problem: keep the key, a reload tries again
+            const d = (await r.json()) as { ok?: boolean };
             if (d.ok) start(key);
             else sessionStorage.removeItem("twin-invite");
           })
@@ -74,48 +75,47 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
     function start(key: string) {
       setInviteKey(key);
       setStarted(true);
-      // Which twin is "A" is random, and stays the same for this browser tab.
+      // Which twin is "A" is random and then fixed for this browser, so a vote keeps meaning the same
+      // twin when the link is opened again. The vote is saved as the twin, not the letter.
       let first: string | null = null;
       let seen = false;
-      let v: string | null = null;
+      let pick: string | null = null;
       try {
-        first = sessionStorage.getItem("twin-first");
+        first = localStorage.getItem("twin-first");
         seen = Boolean(sessionStorage.getItem("twin-intro-seen"));
-        v = localStorage.getItem("twin-voted");
+        pick = localStorage.getItem("twin-voted-twin");
+        const counts = JSON.parse(sessionStorage.getItem("twin-answered") ?? "null") as Record<TwinVariant, number> | null;
+        if (counts && typeof counts.sonnet === "number" && typeof counts.finetune === "number") answered.current = counts;
       } catch { /* fine */ }
       if (first !== "sonnet" && first !== "finetune") {
         first = Math.random() < 0.5 ? "sonnet" : "finetune";
-        try { sessionStorage.setItem("twin-first", first); } catch { /* fine */ }
+        try { localStorage.setItem("twin-first", first); } catch { /* fine */ }
       }
-      setOrder(first === "sonnet" ? ["sonnet", "finetune"] : ["finetune", "sonnet"]);
-      setVariant(first as TwinVariant);
+      const next: TwinVariant[] = first === "sonnet" ? ["sonnet", "finetune"] : ["finetune", "sonnet"];
+      setOrder(next);
+      setVariant(next[0]);
       setIntro(!seen);
-      if (v === "A" || v === "B") setVoted(v);
+      if (pick === "sonnet" || pick === "finetune") setVoted(LABELS[next.indexOf(pick)]);
     }
   }, [always]);
   const on = started;
 
-  const onSent = useCallback((v: TwinVariant) => { sent.current[v] += 1; }, []);
+  const onAnswered = useCallback((v: TwinVariant) => {
+    answered.current[v] += 1;
+    try { sessionStorage.setItem("twin-answered", JSON.stringify(answered.current)); } catch { /* fine */ }
+  }, []);
   const closeIntro = () => {
     setIntro(false);
     try { sessionStorage.setItem("twin-intro-seen", "1"); } catch { /* fine */ }
   };
   const vote = (label: "A" | "B") => {
+    const choice = order[LABELS.indexOf(label)];
     setVoted(label);
-    try { localStorage.setItem("twin-voted", label); } catch { /* fine */ }
-    // One id per browser, so a changed vote replaces the earlier one when votes are counted. It is the
-    // anonymous analytics id when analytics is running, otherwise a random id kept in this browser.
-    let cid = posthog.__loaded ? posthog.get_distinct_id() : "";
-    if (!/^[a-zA-Z0-9-]{8,64}$/.test(cid)) {
-      try {
-        cid = localStorage.getItem("twin-voter") ?? "";
-        if (!cid) localStorage.setItem("twin-voter", (cid = crypto.randomUUID()));
-      } catch { cid = ""; }
-    }
+    try { localStorage.setItem("twin-voted-twin", choice); } catch { /* fine */ }
     fetch("/api/twin", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ vote: { choice: order[LABELS.indexOf(label)], label, sent: sent.current }, cid, ...(inviteKey ? { key: inviteKey } : {}) }),
+      body: JSON.stringify({ vote: { choice, label, sent: answered.current }, cid: visitorId(), ...(inviteKey ? { key: inviteKey } : {}) }),
     }).catch(() => { /* a lost vote is not worth an error on screen */ });
   };
 
@@ -145,9 +145,11 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
                       {l} = {WHAT[order[i]]}{voted === l ? " (ur pick)" : ""}
                     </p>
                   ))}
-                  {/* Inkling 2 Mini is 26B parameters (5B active), per Tinker's model list. Anthropic does not publish Sonnet's size. */}
+                  {/* Inkling 2 Mini is 26B parameters, per Tinker's model list. Anthropic does not publish Sonnet's
+                      size; the range is two outside estimates for Claude 3.5 Sonnet (about 175B in Microsoft's MEDEC
+                      paper, about 400B from Epoch AI), which is 7 to 15 times 26B. */}
                   <p style={{ margin: "2px 0 6px", color: "#6e6e73", fontSize: 12.5 }}>
-                    fun fact inkling 2 mini is only 26B parameters. anthropic doesnt say how big sonnet is but its probably way bigger
+                    fun fact inkling 2 mini is only 26B parameters. anthropic doesnt say how big sonnet is but outside guesses for an older sonnet were 175B to 400B, so like 7 to 15x bigger
                   </p>
                   <button onClick={() => setChanging(true)} style={{ ...chip, padding: "4px 0 0", color: "#0a84ff", fontWeight: 400 }}>wait i wanna change my vote</button>
                 </>
@@ -185,7 +187,7 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
           inert={variant !== id}
           style={{ ...(on ? { "--twin-switch": "32px" } : {}), ...(variant === id ? {} : { visibility: "hidden", pointerEvents: "none" }) } as React.CSSProperties}
         >
-          <TwinChat variant={id} inviteKey={inviteKey} onSent={onSent} />
+          <TwinChat variant={id} inviteKey={inviteKey} onAnswered={onAnswered} />
         </div>
       ))}
     </>
