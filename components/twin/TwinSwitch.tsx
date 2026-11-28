@@ -145,6 +145,10 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
                       {l} = {WHAT[order[i]]}{voted === l ? " (ur pick)" : ""}
                     </p>
                   ))}
+                  {/* Inkling 2 Mini is 26B parameters (5B active), per Tinker's model list. Anthropic does not publish Sonnet's size. */}
+                  <p style={{ margin: "2px 0 6px", color: "#6e6e73", fontSize: 12.5 }}>
+                    fun fact inkling 2 mini is only 26B parameters. anthropic doesnt say how big sonnet is but its probably way bigger
+                  </p>
                   <button onClick={() => setChanging(true)} style={{ ...chip, padding: "4px 0 0", color: "#0a84ff", fontWeight: 400 }}>wait i wanna change my vote</button>
                 </>
               ) : (
