@@ -203,7 +203,10 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }:
     setStatus("Delivered");
     setMsgs((m) => [...m, mine]);
     latest.current = [...latest.current, mine];
-    if (field.current) field.current.style.height = "auto";
+    if (field.current) {
+      field.current.style.height = "auto";
+      field.current.focus(); // keep the phone keyboard up after sending, like Messages does
+    }
     void reply();
   }, [draft, reply, onSent, variant]);
 
@@ -311,7 +314,8 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onSent }:
                 autoComplete="off"
                 enterKeyHint="send"
               />
-              <button type="submit" disabled={!draft.trim()} aria-label="Send">
+              {/* Pressing the button must not take focus from the field, or the phone keyboard closes. */}
+              <button type="submit" disabled={!draft.trim()} aria-label="Send" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}>
                 <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M1.5 7 7 1.5 12.5 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
             </div>

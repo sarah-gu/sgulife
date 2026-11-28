@@ -163,24 +163,36 @@ async function viaFinetune(turns: TwinTurn[]): Promise<string> {
     if (!res.ok || !data.text) throw new Error(data.error ?? `fine-tune server returned ${res.status}`);
     return data.text;
   }
-  // Tinker's OpenAI-compatible endpoint applies the model's own chat format, so this is the same
-  // prompt the model was trained on: one system line, then the conversation.
-  const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Los_Angeles" });
-  const res = await fetch(TINKER_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${TINKER_KEY}` },
-    body: JSON.stringify({
-      model: FINETUNE_MODEL,
-      temperature: 0.8,
-      max_tokens: 200,
-      messages: [{ role: "system", content: `You are Sarah, texting Maya (a friend) one on one. It is ${month}.` }, ...history],
-    }),
-    signal: AbortSignal.timeout(25_000),
-  });
-  const data = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string | null } }[] } | null;
-  const text = data?.choices?.[0]?.message?.content?.trim();
-  if (!res.ok || !text) throw new Error(`Tinker returned ${res.status}`); // never log the body: it can echo private text
-  return text;
+  // A reply that was nothing but a placeholder comes back empty after cleaning, so ask again (twice at most).
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // Tinker's OpenAI-compatible endpoint applies the model's own chat format, so this is the same
+    // prompt the model was trained on: one system line, then the conversation.
+    const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Los_Angeles" });
+    const res = await fetch(TINKER_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${TINKER_KEY}` },
+      body: JSON.stringify({
+        model: FINETUNE_MODEL,
+        temperature: 0.8,
+        max_tokens: 200,
+        messages: [{ role: "system", content: `You are Sarah, texting Maya (a friend) one on one. It is ${month}.` }, ...history],
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+    const data = (await res.json().catch(() => null)) as { choices?: { message?: { content?: string | null } }[] } | null;
+    const raw = data?.choices?.[0]?.message?.content;
+    if (!res.ok || typeof raw !== "string") throw new Error(`Tinker returned ${res.status}`); // never log the body: it can echo private text
+    // Its training data had private details swapped for placeholders like [address], and it sometimes
+    // repeats one, or leaks a formatting token. Neither should reach the visitor.
+    const text = raw
+      .replace(/<\|[^|>]*\|>/g, "\n")
+      .split("\n")
+      .map((l) => l.replace(/\[(?:link|email|phone|address|number|attachment|handle|id)\]/gi, "").replace(/\s{2,}/g, " ").trim())
+      .filter((l) => /[\p{L}\p{N}\p{Extended_Pictographic}?!]/u.test(l))
+      .join("\n");
+    if (text) return text;
+  }
+  throw new Error("Tinker returned an empty reply");
 }
 
 /** Dev only: one reply through the `claude` CLI, with no tools and none of the machine's instructions. */
@@ -232,6 +244,11 @@ export async function POST(req: Request) {
 
   const body = await readBody(req);
 
+  // The page asks whether an invite key is good before it shows the A/B game.
+  if ((body as { check?: unknown } | null)?.check === "invite") {
+    return json({ ok: PROD ? FINETUNE_HOSTED && invited(body) : true });
+  }
+
   // A vote from the A/B game on the invite page: which twin sounds more like her.
   const vote = (body as { vote?: unknown } | null)?.vote as { choice?: unknown; label?: unknown; sent?: { sonnet?: unknown; finetune?: unknown } } | undefined;
   if (vote) {
@@ -265,8 +282,13 @@ export async function POST(req: Request) {
   try {
     if ((body as { variant?: unknown }).variant === "finetune") {
       if (PROD && !(FINETUNE_HOSTED && invited(body))) return json({ error: "bad request" }, 400);
-      // Nothing from this model is recorded to analytics.
-      return json(toReply(await viaFinetune(turns)));
+      // Nothing from this model is recorded to analytics, including when it fails.
+      try {
+        return json(toReply(await viaFinetune(turns)));
+      } catch (error) {
+        console.error(`twin: fine-tune failed: ${error instanceof Error ? error.message : "unknown error"}`);
+        return json({ error: "upstream" }, 502);
+      }
     }
     if (DEV_USE_PLAN) {
       const reply = toReply(await viaClaudeCli(twinSystemPrompt(), twinUserMessage(turns)));
