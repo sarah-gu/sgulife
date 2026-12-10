@@ -889,7 +889,6 @@ function BlogView({ blog }: { blog: BlogDetail }) {
       <HubTitle
         eyebrow={`${spellOut(n)} ${n === 1 ? "post" : "posts"}`}
         headline={blog.headline}
-        summary={blog.summary}
       />
       <div className="hd-pad" style={{ paddingBottom: 80 }}>
         <BlogCarousel posts={blog.posts} home={blog.home} />

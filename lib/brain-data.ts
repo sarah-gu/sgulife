@@ -16,12 +16,12 @@ import content from "@/data/brain-content.json";
 import blogPosts from "@/data/blog-posts.json";
 
 // The blog hub is built from the synced Substack posts (data/blog-posts.json, written by
-// `npm run sync:substack`); the content file holds only its headline and summary.
+// `npm run sync:substack`); the content file holds only its headline.
 type WrittenHubId = Exclude<HubId, "blog">;
 type RawContent = {
   hubs: Record<WrittenHubId, { stat: string; recent: string }>;
   neurons: Record<WrittenHubId, NeuronContent>;
-  details: Omit<DetailContent, "blog"> & { blog: Pick<BlogDetail, "headline" | "summary"> };
+  details: Omit<DetailContent, "blog"> & { blog: Pick<BlogDetail, "headline"> };
   now: NowContent;
 };
 
@@ -111,7 +111,7 @@ export function loadBrainData(): BrainData {
     },
     blog: {
       headline: details.blog.headline,
-      summary: details.blog.summary,
+      summary: "",
       threads: posts.slice(0, 3).map((p) => ({ label: postDay(p.date), text: p.title })),
       metric: { value: String(posts.length), unit: "posts", sub: "on Substack" },
     },

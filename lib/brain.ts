@@ -313,7 +313,6 @@ export type BlogPost = {
 
 export type BlogDetail = {
   headline: string;
-  summary: string;
   home: string; // the Substack itself
   posts: BlogPost[]; // newest first
 };

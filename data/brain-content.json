@@ -16,8 +16,8 @@
 
   "hubs": {
     "projects": {
-      "stat": "10 builds",
-      "recent": "Speedster"
+      "stat": "12 builds",
+      "recent": "Twin"
     },
     "about": {
       "stat": "Columbia '24",
@@ -206,6 +206,13 @@
     ],
 
     "projects": [
+      {
+        "slug": "twin",
+        "name": "Twin",
+        "image": "/sgu/twin.png",
+        "description": "Text an AI version of me. There are two, Claude with a long prompt and a small model fine-tuned on my iMessages, and you vote on which one sounds more like me.",
+        "link": "https://twin.sgu.life"
+      },
       {
         "slug": "perch",
         "name": "Perch",
@@ -397,8 +404,7 @@
       ]
     },
     "blog": {
-      "headline": "Writing.",
-      "summary": "Essays I publish on Substack. Newest first."
+      "headline": "Writing."
     }
   }
 }
