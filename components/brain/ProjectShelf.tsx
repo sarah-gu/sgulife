@@ -78,7 +78,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
         .pj-side[data-on="true"] .pj-detail { opacity: 1; transform: none; }
         .pj-swap { display: flex; flex-direction: column; gap: 16px; animation: pj-in 0.3s ease; }
         @keyframes pj-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-        .pj-photo { position: relative; flex: none; width: 100%; height: min(280px, 30dvh); border-radius: 12px; overflow: hidden;
+        .pj-photo { position: relative; flex: none; width: 100%; height: min(280px, 30dvh); overflow: hidden;
           background: #0a1222; border: 0.5px solid rgba(156,213,255,0.16); box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(220,238,255,0.05); }
         .pj-photo img { object-fit: contain; }
         .pj-words { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
@@ -99,7 +99,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
           -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 44px), transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 44px), transparent 100%); }
         .pj-row::after { content: ""; flex: 0 0 1px; } /* keeps the padding after the last panel */
-        .pj-panel { position: relative; flex: 0 0 var(--pj-w); height: 100%; display: block; overflow: hidden; border-radius: 12px;
+        .pj-panel { position: relative; flex: 0 0 var(--pj-w); height: 100%; display: block; overflow: hidden;
           color: inherit; text-decoration: none; cursor: pointer; outline: none; background: #0a1222; border: 0.5px solid rgba(156,213,255,0.14);
           transition: border-color 0.3s ease, box-shadow 0.3s ease, filter 0.4s ease; }
         .pj-panel img { object-fit: cover; filter: saturate(0.9) brightness(0.82); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease; }
@@ -123,7 +123,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
           .pj-side[data-on="true"] .pj-heading { opacity: 0; }
           .pj-detail { position: absolute; inset: 10px var(--pj-edge) 6px; }
           .pj-swap { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: start; }
-          .pj-photo { height: 74px; border-radius: 8px; }
+          .pj-photo { height: 74px; }
           .pj-words { gap: 6px; }
           .pj-name { font-size: 21px; }
           .pj-award { display: none; }
