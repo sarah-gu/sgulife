@@ -3,8 +3,8 @@
 // The experience hub: the roles on a timeline. The years run left to right from the first role to
 // the present. Each role has a lane, the first at the bottom and the current one at the top, so
 // they climb from the bottom left to the top right. A role's bars sit where it ran, and a role
-// returned to has more than one. Each school is a faint band behind the lanes with its name at
-// the foot. Pointing at a lane, tapping it or tabbing to it shows that role under the chart, and
+// returned to has more than one. Each school is a faint band behind the lanes with its name, and
+// the degree if there is one, at the foot. Pointing at a lane, tapping it or tabbing to it shows that role under the chart, and
 // it stays shown. /experience#<slug>, where a role's sub-dot on the brain leads, starts with that
 // role shown.
 // On a wide screen the page's heading sits in the empty top left of the chart. On a narrow one it
@@ -135,6 +135,9 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-school span { flex: 1; min-width: 0; height: ${SCHOOL_ROW}px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
           font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: ${SCHOOL_ROW}px; color: rgba(210,232,255,0.8); }
 
+        .xt-school small { margin-left: 6px; font-size: 15px; color: rgba(210,232,255,0.56); } /* the degree */
+        .xt-school span[data-degree="true"] { overflow: visible; } /* on a narrow band the degree runs past its edge and is not cut short */
+
         .xt-axis { position: absolute; left: 0; right: 0; bottom: 0; height: ${AXIS_HEIGHT}px; border-top: 0.5px solid rgba(156,213,255,0.34); }
         /* A year's number sits in the middle of its stretch of the axis, after the tick where it starts. */
         .xt-year { position: absolute; top: 0; height: 7px; border-left: 0.5px solid rgba(156,213,255,0.5); }
@@ -198,7 +201,10 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
               data-cut={band.start < axisStart}
               style={{ left: `${at(band.start)}%`, width: `${at(band.end) - at(band.start)}%`, top: `calc(var(--xt-lane) * ${bandTop(band)})` }}
             >
-              <span>{band.name}</span>
+              <span data-degree={Boolean(band.note)}>
+                {band.name}
+                {band.note && <small> {band.note}</small>}
+              </span>
             </div>
           ))}
 

@@ -243,7 +243,7 @@
     ],
 
     "schools": [
-      { "name": "Columbia University", "note": "B.S. Computer Science", "from": "2020-09", "to": "2024-05", "label": "2020 to 2024" },
+      { "name": "Columbia University", "note": "B.S. in Computer Science, Cum Laude", "from": "2020-09", "to": "2024-05", "label": "2020 to 2024" },
       { "name": "Thomas Jefferson High School for Science and Technology", "from": "2016-09", "to": "2020-06", "label": "2016 to 2020" }
     ],
 
