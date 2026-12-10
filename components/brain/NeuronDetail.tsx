@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import BlogCarousel from "./BlogCarousel";
+import ExperienceTimeline from "./ExperienceTimeline";
 import ProjectShelf from "./ProjectShelf";
 import {
   ICE,
@@ -13,6 +14,7 @@ import {
   type Hub,
   type HubId,
   type ProjectItem,
+  type SchoolDetail,
   type AboutDetail,
   type TravelDetail,
 } from "@/lib/brain";
@@ -119,15 +121,6 @@ export default function NeuronDetail({
           40% { box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(220,238,255,0.05), 0 0 0 3px rgba(156,213,255,0.45); border-color: rgba(156,213,255,0.6); }
         }
         .hd-pulse { animation: hd-pulse-kf 0.8s ease-in-out 2 !important; }
-        .hd-card { background: linear-gradient(160deg, rgba(20,30,52,0.55) 0%, rgba(8,14,28,0.65) 100%);
-                   backdrop-filter: blur(20px) saturate(140%);
-                   -webkit-backdrop-filter: blur(20px) saturate(140%);
-                   border: 0.5px solid rgba(156,213,255,0.16);
-                   border-radius: 14px;
-                   min-width: 0;
-                   overflow-wrap: anywhere;
-                   box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(220,238,255,0.05); }
-        .hd-experience-card > div:last-child { min-width: 0; }
         .hd-eyebrow { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase;
                       color: rgba(156, 213, 255, 0.55); font-weight: 500; }
         .hd-pad { padding-left: 56px; padding-right: 56px; }
@@ -136,12 +129,10 @@ export default function NeuronDetail({
         .hd-about-rule { width: 36px; height: 0.5px; background: rgba(156,213,255,0.22); margin: 28px 0; }
         .hd-social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 0.5px solid rgba(156,213,255,0.16); background: rgba(156,213,255,0.04); color: rgba(220,238,255,0.78); font-size: 12px; letter-spacing: 0.2px; text-decoration: none; transition: all 0.15s ease; }
         .hd-social-pill:hover { border-color: rgba(156,213,255,0.36); background: rgba(156,213,255,0.09); color: rgba(220,238,255,0.95); }
-        .hd-experience-card { padding: 14px 22px; display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: center; }
         @media (max-width: 720px) {
           .hd-pad { padding-left: 18px; padding-right: 18px; }
           .hd-h1 { font-size: 34px; letter-spacing: -0.4px; }
           .hd-about-stack { padding: 16px 0 60px; }
-          .hd-experience-card { padding: 12px 14px; grid-template-columns: 52px 1fr; gap: 12px; }
         }
       `}</style>
 
@@ -158,7 +149,7 @@ export default function NeuronDetail({
       >
         {hubId === "about" && <AboutView about={details.about} />}
         {hubId === "experience" && (
-          <ExperienceView items={details.experience} />
+          <ExperienceView items={details.experience} school={details.school} asOf={details.asOf} />
         )}
         {hubId === "projects" && <ProjectsView items={details.projects} />}
         {hubId === "travel" && <TravelView travel={details.travel} />}
@@ -527,146 +518,16 @@ function AboutView({ about }: { about: AboutDetail }) {
 }
 
 // ── Experience ──────────────────────────────────────────────────────────
-function ExperienceView({ items }: { items: ExperienceItem[] }) {
+function ExperienceView({ items, school, asOf }: { items: ExperienceItem[]; school: SchoolDetail; asOf: string }) {
+  // The timeline lays out its own heading, in the empty corner of the chart.
   return (
-    <>
-      <HubTitle
-        eyebrow={`${spellOut(items.length)} roles`}
-        headline="Past roles."
-      />
-      <div
-        className="hd-pad"
-        style={{
-          paddingBottom: 80,
-          display: "grid",
-          gap: 12,
-          gridTemplateColumns: "1fr",
-        }}
-      >
-        {items.map((item) => (
-          <ExperienceCard key={item.company} item={item} />
-        ))}
-      </div>
-    </>
-  );
-}
-
-function ExperienceCard({ item }: { item: ExperienceItem }) {
-  const [expanded, setExpanded] = useState(false);
-  return (
-    <div
-      className="hd-card hd-experience-card"
-      data-slug={item.slug}
-      style={{ scrollMarginTop: 96, scrollMarginBottom: 96 }}
-    >
-      {/* The logo fills its tile. The logo files are square, each mark centred on its own background. */}
-      <div
-        style={{
-          width: "100%",
-          aspectRatio: "1 / 1",
-          borderRadius: 12,
-          overflow: "hidden",
-          background: "#0a1222",
-          border: `0.5px solid ${ICE.hairline}`,
-          position: "relative",
-          flexShrink: 0,
-        }}
-      >
-        <Image src={item.logo} alt={item.company} fill sizes="64px" style={{ objectFit: "cover" }} />
-      </div>
-      <div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: 16,
-            marginBottom: 4,
-            flexWrap: "wrap",
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: "clamp(20px, 4.5vw, 26px)",
-              fontWeight: 400,
-              color: ICE.hi,
-              letterSpacing: -0.2,
-            }}
-          >
-            {item.company}
-          </div>
-          <div
-            style={{
-              fontSize: 11,
-              letterSpacing: 1.2,
-              textTransform: "uppercase",
-              color: ICE.accent,
-              opacity: 0.7,
-              fontFamily: "ui-monospace, monospace",
-            }}
-          >
-            {item.dates}
-          </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: 16,
-            flexWrap: "wrap",
-            marginBottom: expanded ? 10 : 0,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 14,
-              color: "rgba(220,238,255,0.82)",
-              letterSpacing: 0.2,
-            }}
-          >
-            {item.role}
-            <span style={{ color: "rgba(220,238,255,0.4)" }}>
-              {" "}
-              · {item.blurb}
-            </span>
-          </div>
-          <button
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
-            style={{
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              color: ICE.accent,
-              opacity: 0.7,
-              cursor: "pointer",
-              fontFamily: "ui-monospace, monospace",
-              fontSize: 11,
-              letterSpacing: 1.2,
-              textTransform: "uppercase",
-              flexShrink: 0,
-            }}
-          >
-            {expanded ? "− less" : "+ details"}
-          </button>
-        </div>
-        {expanded && (
-          <p
-            style={{
-              fontSize: 14,
-              lineHeight: 1.6,
-              color: "rgba(220,238,255,0.7)",
-              margin: 0,
-              textWrap: "pretty",
-            }}
-          >
-            {item.details}
-          </p>
-        )}
-      </div>
-    </div>
+    <ExperienceTimeline
+      items={items}
+      school={school}
+      asOf={asOf}
+      eyebrow={`${spellOut(items.length)} roles`}
+      headline="Past roles."
+    />
   );
 }
 

@@ -258,6 +258,9 @@ export type AboutDetail = {
   links: LinkRef[];
 };
 
+/** A stretch of months, both ends included, written "YYYY-MM". With no `to` it is still going. */
+export type MonthSpan = { from: string; to?: string };
+
 export type ExperienceItem = {
   slug: string;
   company: string;
@@ -266,7 +269,11 @@ export type ExperienceItem = {
   logo: string;
   blurb: string;
   details: string;
+  spans: MonthSpan[]; // when the role ran, for the timeline; more than one for a role returned to
 };
+
+/** The school years, drawn behind the roles on the timeline. A break in them is a semester away. */
+export type SchoolDetail = { name: string; spans: MonthSpan[] };
 
 export type ProjectItem = {
   slug: string;
@@ -329,6 +336,8 @@ export function postDay(date: string): string {
 export type DetailContent = {
   about: AboutDetail;
   experience: ExperienceItem[];
+  school: SchoolDetail;
+  asOf: string; // the month the page was built, "YYYY-MM": where the timeline's "now" sits
   projects: ProjectItem[];
   travel: TravelDetail;
   blog: BlogDetail;

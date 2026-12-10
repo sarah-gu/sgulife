@@ -23,7 +23,7 @@ type WrittenHubId = Exclude<HubId, "blog">;
 type RawContent = {
   hubs: Record<WrittenHubId, { stat: string; recent: string }>;
   neurons: Record<WrittenHubId, NeuronContent>;
-  details: Omit<DetailContent, "blog"> & { blog: Pick<BlogDetail, "headline"> };
+  details: Omit<DetailContent, "blog" | "asOf"> & { blog: Pick<BlogDetail, "headline"> };
   now: NowContent;
 };
 
@@ -114,6 +114,7 @@ export function loadBrainData(): BrainData {
   const postCount = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
   const details: DetailContent = {
     ...c.details,
+    asOf: new Date().toISOString().slice(0, 7),
     projects: c.details.projects.map((p) => ({ ...p, aspect: pngAspect(p.image) })),
     blog: { ...c.details.blog, home: blogPosts.home, posts },
   };
