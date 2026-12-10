@@ -559,24 +559,20 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
       data-slug={item.slug}
       style={{ scrollMarginTop: 96, scrollMarginBottom: 96 }}
     >
+      {/* The logo fills its tile. The logo files are square, each mark centred on its own background. */}
       <div
         style={{
           width: "100%",
           aspectRatio: "1 / 1",
           borderRadius: 12,
           overflow: "hidden",
-          background: "rgba(255,255,255,0.85)",
+          background: "#0a1222",
+          border: `0.5px solid ${ICE.hairline}`,
           position: "relative",
           flexShrink: 0,
         }}
       >
-        <Image
-          src={item.logo}
-          alt={item.company}
-          fill
-          sizes="64px"
-          style={{ objectFit: "contain", padding: 7 }}
-        />
+        <Image src={item.logo} alt={item.company} fill sizes="64px" style={{ objectFit: "cover" }} />
       </div>
       <div>
         <div
