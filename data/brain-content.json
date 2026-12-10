@@ -148,7 +148,7 @@
         "spans": [{ "from": "2026-04", "label": "Apr 2026 to now" }],
         "logo": "/sgu/logos/tradewind.png",
         "blurb": "Backed by Neo (2026 residency cohort). San Francisco.",
-        "details": "I left Citadel Securities in April 2026 to cofound Tradewind, which is building a revenue engine for home services and scaled to five-figure ARR in two months. Reach out if you'd like to talk about it."
+        "details": "Cofounder and CTO of Tradewind, a revenue engine for home-services businesses. Scaled to 5-figure ARR in two months, backed by Neo."
       },
       {
         "slug": "citadel-securities",
@@ -161,7 +161,7 @@
         ],
         "logo": "/sgu/logos/citadel.png",
         "blurb": "Market-making firm.",
-        "details": "I interned in the summer of 2023 and returned full-time in 2024 as a full-stack engineer, building internal tools for trading systems until April 2026."
+        "details": "Full-stack engineer building internal tools for trading systems. Interned in summer 2023 and returned full-time in 2024."
       },
       {
         "slug": "phia",
@@ -171,7 +171,7 @@
         "spans": [{ "from": "2024-01", "to": "2024-05", "label": "Spring 2024, part-time" }],
         "logo": "/sgu/logos/phia.png",
         "blurb": "Pre-seed secondhand e-commerce startup led by Phoebe Gates and Sophia Kianni.",
-        "details": "I built the pipeline that tracks purchases through UTM parameters on affiliate links, scraping at least five partner networks and loading the data into BigQuery on a daily GCP cron job. I also owned the Amplitude dashboard and instrumented over 30 user-interaction metrics, including DAU/MAU, average order value and retention."
+        "details": "Built the pipeline tracking purchases through UTM parameters on affiliate links, scraping 5+ partner networks into BigQuery on a daily GCP cron job. Owned the Amplitude dashboard, instrumenting 30+ metrics including DAU/MAU, average order value and retention."
       },
       {
         "slug": "vivid",
@@ -181,7 +181,7 @@
         "spans": [{ "from": "2023-01", "to": "2023-05", "label": "Spring 2023" }],
         "logo": "/sgu/logos/vivid.png",
         "blurb": "Three-person pre-seed startup turning Figma designs into frontend code.",
-        "details": "I ran the company's onboarding workflow, building an internal tool that uses AI to link React components to their Figma designs. I designed and shipped the UX, from the Figma prototype to the build in React, TypeScript and Tailwind, and joined client meetings, investor updates and customer-validation calls."
+        "details": "Ran the onboarding workflow, building an internal AI tool that links React components to their Figma designs. Designed and shipped the UX in React, TypeScript and Tailwind, and joined client meetings, investor updates and customer-validation calls."
       },
       {
         "slug": "microsoft",
@@ -191,7 +191,7 @@
         "spans": [{ "from": "2022-06", "to": "2022-08", "label": "Summer 2022" }],
         "logo": "/sgu/logos/microsoft.png",
         "blurb": "Azure App Services monitoring team.",
-        "details": "I built a monitoring pipeline for Azure App Services that logged 30 times as many metrics as before. It collected data from more than 2,500 cloud servers, integrated at least four Azure platforms to stream logs into a Kusto database, and tracked every App Service server in production."
+        "details": "Built a monitoring pipeline for Azure App Services that logged 30x as many metrics, streaming logs from 2,500+ cloud servers through 4+ Azure platforms into a Kusto database. Tracked every App Service server in production once deployed."
       },
       {
         "slug": "meta",
@@ -201,7 +201,7 @@
         "spans": [{ "from": "2021-06", "to": "2021-08", "label": "Summer 2021" }],
         "logo": "/sgu/logos/meta.png",
         "blurb": "Facebook University, Meta's program for early-career engineers.",
-        "details": "I independently built an iOS app in Objective-C for sharing and transcribing notes. It used Apple's Core ML to convert handwriting in photos to text and supported sorting notes by class, searching by caption and finding friends."
+        "details": "Independently built an iOS app in Objective-C for sharing and transcribing notes, using Apple's Core ML to convert handwriting in photos to text."
       },
       {
         "slug": "columbia-cv-lab",
@@ -214,7 +214,7 @@
         ],
         "logo": "/sgu/logos/columbia.png",
         "blurb": "Advised by Professor Carl Vondrick.",
-        "details": "I fine-tuned CLIP on a novel dataset of more than 100,000 timestamped images scraped from EarthCam, and designed an architecture that estimates when an image was taken by embedding and classifying patches in latent space."
+        "details": "Fine-tuned CLIP on a novel 100,000+ image-timestamp dataset scraped from EarthCam, designing an architecture to time-date images by embedding and classifying patches in latent space."
       },
       {
         "slug": "mitre",
@@ -228,7 +228,7 @@
         ],
         "logo": "/sgu/logos/mitre.png",
         "blurb": "Federally funded R&D center.",
-        "details": "In 2018 I designed neural networks that read denoised EEG data for a machine-learning pipeline decoding brainwaves into text. In 2019 I showed that BERT is vulnerable to an adversarial attack that leaks its training data, exposing up to 70% of it in white-box simulations across at least 15 tests. In 2020 I implemented at least ten detection networks for infrared images in PyTorch and TensorFlow, and the final model reached 93% accuracy, exceeding the external client's requirement."
+        "details": "Designed neural networks reading denoised EEG data for a pipeline decoding brainwaves into text (2018). Showed that BERT leaks training data under an adversarial attack, exposing up to 70% of it across 15+ white-box tests (2019). Implemented 10+ infrared detection networks in PyTorch and TensorFlow, reaching 93% accuracy and exceeding the client's requirement (2020)."
       },
       {
         "slug": "chick-fil-a",
@@ -238,7 +238,7 @@
         "spans": [{ "from": "2017-06", "to": "2017-08", "label": "2017" }],
         "logo": "/sgu/logos/chick-fil-a.png",
         "blurb": "",
-        "details": "I worked here during the summer of 2017."
+        "details": "Worked here during the summer of 2017."
       }
     ],
 
