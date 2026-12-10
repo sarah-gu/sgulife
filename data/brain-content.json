@@ -214,7 +214,7 @@
         ],
         "logo": "/sgu/logos/columbia.png",
         "blurb": "Advised by Professor Carl Vondrick.",
-        "details": "I was a research assistant in the lab during the school year, from fall 2020 to mid 2022."
+        "details": "I fine-tuned CLIP on a novel dataset of more than 100,000 timestamped images scraped from EarthCam, and designed an architecture that estimates when an image was taken by embedding and classifying patches in latent space."
       },
       {
         "slug": "mitre",
