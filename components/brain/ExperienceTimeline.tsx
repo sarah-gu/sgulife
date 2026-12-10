@@ -111,9 +111,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-logo img { object-fit: cover; }
         .xt-co { font-family: var(--font-serif); font-size: 21px; line-height: 1; letter-spacing: 0.1px; color: rgba(230,244,255,0.84);
           transition: color 0.25s ease; }
-        .xt-role { font-size: 13px; letter-spacing: 0.1px; color: rgba(190,220,255,0.66); transition: color 0.25s ease; }
         .xt-lane[data-on="true"] .xt-co { color: #fff; }
-        .xt-lane[data-on="true"] .xt-role { color: rgba(190,220,255,0.9); }
         .xt-label:focus-visible { box-shadow: 0 0 0 1px ${ICE.accent}; }
 
         .xt-bar { position: absolute; top: 33px; height: 7px; background: rgba(156,213,255,0.5); cursor: pointer;
@@ -236,7 +234,6 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
                   >
                     <Logo item={item} size={22} />
                     <span className="xt-co">{item.company}</span>
-                    <span className="xt-role">{item.role}</span>
                   </button>
                 </div>
                 {bars.length > 1 && (
