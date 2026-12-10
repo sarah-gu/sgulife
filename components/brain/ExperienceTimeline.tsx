@@ -7,8 +7,10 @@
 // the degree if there is one, at the foot. Pointing at a lane, tapping it or tabbing to it shows that role under the chart, and
 // it stays shown. /experience#<slug>, where a role's sub-dot on the brain leads, starts with that
 // role shown.
-// On a wide screen the page's heading sits in the empty top left of the chart. On a narrow one it
-// sits above, and the chart keeps its width and scrolls sideways, starting at the present.
+// The page's heading sits in the empty top left of the chart.
+// A phone has no room for the chart and gets a list in its place: the roles newest first down a
+// rail, those held during a school gathered in that school's band, each with the years it ran.
+// Tapping a role opens what it was under its name, and one is open at a time.
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -39,11 +41,12 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
   // The lane last pointed at, tapped or tabbed to. It holds only for the #slug it was made under,
   // so a new #slug always shows its own role.
   const [pick, setPick] = useState<{ under: string; i: number } | null>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
 
   const linked = items.findIndex((item) => item.slug === hash);
+  // -1 when the open role in the phone's list has been tapped shut.
   const active = pick && pick.under === hash ? pick.i : linked >= 0 ? linked : 0;
-  const shown = items[active];
+  const shown = items[active] ?? items[0];
 
   // "Now" is the middle of the month the page was built in, at the right edge. The axis starts
   // with the year of the first role, and a school that began before then runs off the left edge.
@@ -70,14 +73,32 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
       lanes.findIndex((lane) => lane.some((r) => r.start < band.end - 0.01 && r.end > band.start + 0.01)),
     );
 
-  // A role reached by its #slug is brought into view on a screen where the chart scrolls.
+  // The phone's list. A role's stint is its longest, and the earliest of them when they match.
+  const stints = lanes.map((bars) => bars.reduce((a, b) => (b.end - b.start >= a.end - a.start - 0.01 ? b : a)));
+  // The years a role ran, first to last: "2018 to 2020", "2024", "2026 to now".
+  const yearsOf = (bars: (typeof lanes)[number]) => {
+    const first = Math.floor(Math.min(...bars.map((r) => r.start)) + 0.01);
+    const last = bars[0].open ? "now" : Math.floor(bars[0].end - 0.01);
+    return first === last ? `${first}` : `${first} to ${last}`;
+  };
+  // Roles that began during the same school, and next to each other in the list, share its band.
+  const schoolOf = (i: number) => bands.findIndex((b) => stints[i].start >= b.start - 0.01 && stints[i].start < b.end - 0.01);
+  const groups: { school: number; rows: number[] }[] = [];
+  items.forEach((_, i) => {
+    const school = schoolOf(i);
+    const last = groups[groups.length - 1];
+    if (last && last.school === school) last.rows.push(i);
+    else groups.push({ school, rows: [i] });
+  });
+
+  // In the list, a role opened by a tap or reached by its #slug is brought into view. Opening one
+  // shuts another, which can move the one just tapped off the screen.
+  const chosen = pick !== null || linked >= 0;
   useEffect(() => {
-    const el = scroller.current;
-    const label = el?.querySelector<HTMLElement>(`[data-lane="${linked}"] .xt-label`);
-    if (!el || !label || linked < 0) return;
-    const gap = label.getBoundingClientRect().left - el.getBoundingClientRect().left;
-    el.scrollBy({ left: gap - el.clientWidth * 0.2, behavior: "smooth" });
-  }, [linked]);
+    const el = list.current;
+    if (!chosen || !el || !el.offsetParent) return; // nothing chosen yet, or this screen shows the chart
+    el.querySelector(`[data-row="${active}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [active, chosen]);
 
   return (
     <div className="xt">
@@ -158,23 +179,53 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
           color: ${ICE.accent}; opacity: 0.75; }
         .xt-text { margin: 5px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.65; color: rgba(220,238,255,0.8); text-wrap: pretty; }
 
-        /* Narrow screens: the heading sits above, and the chart keeps its width and scrolls sideways.
-           The scroller runs right to left so that it opens on its right end, where the present is. */
+        /* The phone's list. The rail runs down behind the logos, which are its stops: each row and
+           each school's name draws its own stretch, from the first logo to the last and no further. */
+        .xt-list { display: none; }
+        .xt-row, .xt-group-head { position: relative; }
+        .xt-row::before, .xt-group-head::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0;
+          border-left: 0.5px solid rgba(156,213,255,0.3); }
+        .xt-group > :first-child::before { top: -20px; } /* across the gap from the group above */
+        .xt-row[data-first="true"]::before { top: 21px; }
+        .xt-row[data-last="true"]::before { bottom: auto; height: 21px; }
+        /* A school's band, around the roles held during it. */
+        /* Its edge is a shadow and not a border, which would push its rows off the rail by its own width. */
+        .xt-group[data-school="true"] { margin: 8px -10px; padding: 10px 10px 2px;
+          background: linear-gradient(180deg, rgba(156,213,255,0.075) 0%, rgba(156,213,255,0.03) 100%);
+          box-shadow: inset 0 0 0 0.5px rgba(156,213,255,0.2); }
+        .xt-group-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 0 0 4px 38px;
+          font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.22; color: rgba(210,232,255,0.86); }
+        .xt-group-head small { display: block; margin-top: 2px; font-size: 15px; color: rgba(210,232,255,0.58); } /* the degree */
+        .xt-when { font: 400 12.5px/1.2 var(--font-sans, system-ui), sans-serif; font-style: normal; font-variant-numeric: tabular-nums; letter-spacing: 0.1px;
+          white-space: nowrap; color: rgba(190,220,255,0.62); }
+        .xt-when b { font-weight: 400; color: ${ICE.hi}; }
+        .xt-row-head { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%;
+          min-height: 46px; margin: 0; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+          outline: none; -webkit-tap-highlight-color: transparent; }
+        .xt-row-name { font-family: var(--font-serif); font-size: 21px; line-height: 1.14; letter-spacing: 0.1px; color: rgba(230,244,255,0.86);
+          transition: color 0.25s ease; }
+        .xt-row { scroll-margin: 12px 0 104px; } /* brought into view clear of the bar fixed to the foot of the page */
+        .xt-row .xt-logo { transition: box-shadow 0.25s ease; }
+        .xt-row[data-on="true"] .xt-row-name { color: #fff; }
+        .xt-row[data-on="true"] .xt-logo { box-shadow: 0 0 0 1px rgba(214,238,255,0.75), 0 0 14px rgba(156,213,255,0.55); } /* lit, like its lane on the chart */
+        .xt-row-head:focus-visible .xt-row-name { text-decoration: underline; text-decoration-color: ${ICE.accent}; text-underline-offset: 4px; }
+        .xt-row-body { padding: 0 0 16px 38px; animation: xt-in 0.3s ease; }
+        .xt-row-body .xt-sub { margin-top: 0; }
+        .xt-row-body .xt-text { margin-top: 8px; }
+
         @media (max-width: 999px) {
-          .xt { --xt-edge: 18px; --xt-lane: 44px; padding-top: 10px; }
-          .xt-heading { position: static; margin-bottom: 22px; }
-          .xt-scroll { direction: rtl; margin: 0 calc(var(--xt-edge) * -1); padding: 0 var(--xt-edge); overflow-x: auto; overflow-y: hidden;
-            overscroll-behavior-x: contain; scrollbar-width: none;
-            -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
-            mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
-          .xt-scroll::-webkit-scrollbar { display: none; }
-          .xt-chart { direction: ltr; width: 1100px; }
-          .xt-grid { clip-path: none; }
-          .xt-detail { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 22px; }
-          .xt-name { font-size: 26px; }
+          .xt { --xt-edge: 32px; }
+          .xt-detail { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        }
+        /* A phone: the heading sits above, and the list stands in for the chart and the role under it. */
+        @media (max-width: 720px) {
+          .xt { --xt-edge: 18px; padding-top: 10px; }
+          .xt-heading { position: static; margin-bottom: 14px; }
+          .xt-scroll, .xt-detail { display: none; }
+          .xt-list { display: block; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .xt-now, .xt-detail { animation: none; }
+          .xt-now, .xt-detail, .xt-row-body { animation: none; }
         }
       `}</style>
 
@@ -183,7 +234,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         <h1 className="xt-h1">{headline}</h1>
       </div>
 
-      <div className="xt-scroll" ref={scroller}>
+      <div className="xt-scroll">
         <div
           className="xt-chart"
           style={{ height: `calc(var(--xt-lane) * ${items.length} + ${SCHOOL_ROW + AXIS_HEIGHT}px)` }}
@@ -210,8 +261,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
 
           {items.map((item, i) => {
             const bars = lanes[i];
-            // The longest stint, and the earliest of them when they match.
-            const main = bars.reduce((a, b) => (b.end - b.start >= a.end - a.start - 0.01 ? b : a));
+            const main = stints[i];
             const choose = () => setPick({ under: hash, i });
             // Only a real mouse chooses by pointing. A tap reports a hover first, and it is left to the click.
             const point = (e: React.PointerEvent) => {
@@ -279,6 +329,70 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
             })}
           </div>
         </div>
+      </div>
+
+      <div className="xt-list" ref={list}>
+        {groups.map((group) => {
+          const band = group.school >= 0 ? bands[group.school] : null;
+          return (
+            <div key={items[group.rows[0]].slug} className="xt-group" data-school={band !== null}>
+              {band && (
+                <div className="xt-group-head">
+                  <div>
+                    {band.name}
+                    {band.note && <small>{band.note}</small>}
+                  </div>
+                  <span className="xt-when">{band.label}</span>
+                </div>
+              )}
+              {group.rows.map((i) => {
+                const item = items[i];
+                const open = i === active;
+                const when = yearsOf(lanes[i]);
+                return (
+                  <div
+                    key={item.slug}
+                    className="xt-row"
+                    data-row={i}
+                    data-on={open}
+                    data-first={i === 0}
+                    data-last={i === items.length - 1}
+                  >
+                    <button
+                      type="button"
+                      className="xt-row-head"
+                      aria-expanded={open}
+                      onClick={() => setPick({ under: hash, i: open ? -1 : i })}
+                    >
+                      <Logo item={item} size={26} />
+                      <span className="xt-row-name">{item.company}</span>
+                      <span className="xt-when">
+                        {when.endsWith("now") ? (
+                          <>
+                            {when.slice(0, -3)}
+                            <b>now</b>
+                          </>
+                        ) : (
+                          when
+                        )}
+                      </span>
+                    </button>
+                    {open && (
+                      <div className="xt-row-body">
+                        <div className="xt-sub">
+                          {item.role}
+                          {item.blurb && <span> · {item.blurb}</span>}
+                        </div>
+                        <div className="xt-dates">{item.dates}</div>
+                        <p className="xt-text">{item.details}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
 
       <div className="xt-detail" key={shown.slug} aria-live="polite">
