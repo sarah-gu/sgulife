@@ -12,6 +12,8 @@ import {
   type SubDot,
   type DetailContent,
 } from "./brain";
+import { closeSync, openSync, readSync } from "node:fs";
+import { join } from "node:path";
 import content from "@/data/brain-content.json";
 import blogPosts from "@/data/blog-posts.json";
 
@@ -86,6 +88,25 @@ function buildSubDots(details: DetailContent): SubDot[] {
   return subs;
 }
 
+/** Width over height of a PNG in public/, from its header. Undefined for any other file, or one that can't be read. */
+function pngAspect(image: string): number | undefined {
+  try {
+    const head = Buffer.alloc(24);
+    const file = openSync(join(process.cwd(), "public", image), "r");
+    try {
+      readSync(file, head, 0, 24, 0);
+    } finally {
+      closeSync(file);
+    }
+    if (head.toString("latin1", 1, 4) !== "PNG") return undefined;
+    const width = head.readUInt32BE(16);
+    const height = head.readUInt32BE(20);
+    return width > 0 && height > 0 ? width / height : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function loadBrainData(): BrainData {
   const c = content as unknown as RawContent;
 
@@ -93,6 +114,7 @@ export function loadBrainData(): BrainData {
   const postCount = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
   const details: DetailContent = {
     ...c.details,
+    projects: c.details.projects.map((p) => ({ ...p, aspect: pngAspect(p.image) })),
     blog: { ...c.details.blog, home: blogPosts.home, posts },
   };
 

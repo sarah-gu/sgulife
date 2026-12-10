@@ -73,15 +73,17 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
           display: grid; grid-template-columns: var(--pj-side) minmax(0, 1fr); height: max(460px, calc(100dvh - 168px)); }
 
         /* The empty space, with the heading at its foot. */
-        .pj-side { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 0; padding: 14px 34px 26px var(--pj-edge); }
-        .pj-detail { min-height: 0; opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
+        .pj-side { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 0; padding: 14px 34px 26px var(--pj-edge); }
+        .pj-detail { display: flex; flex-direction: column; min-height: 0; opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
         .pj-side[data-on="true"] .pj-detail { opacity: 1; transform: none; }
-        .pj-swap { display: flex; flex-direction: column; gap: 16px; animation: pj-in 0.3s ease; }
+        .pj-swap { display: flex; flex-direction: column; gap: 16px; min-height: 0; animation: pj-in 0.3s ease; }
         @keyframes pj-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
-        .pj-photo { position: relative; flex: none; width: 100%; height: min(280px, 30dvh); overflow: hidden;
+        /* The screenshot runs the full width of the space at its own shape. Where the space is too
+           short for that, the photo gives up height and the screenshot is cut off at the foot. */
+        .pj-photo { position: relative; flex: 0 1 auto; width: 100%; aspect-ratio: var(--pj-aspect, 16 / 9); min-height: 96px; overflow: hidden;
           background: #0a1222; border: 0.5px solid rgba(156,213,255,0.16); box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(220,238,255,0.05); }
-        .pj-photo img { object-fit: contain; }
-        .pj-words { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
+        .pj-photo img { object-fit: cover; object-position: top; }
+        .pj-words { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
         .pj-name { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
           font-family: var(--font-serif); font-size: 30px; line-height: 1.1; letter-spacing: -0.3px; color: ${ICE.hi}; }
         .pj-name span { font-family: var(--font-sans); font-size: 15px; color: ${ICE.accent}; opacity: 0.6; }
@@ -123,7 +125,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
           .pj-side[data-on="true"] .pj-heading { opacity: 0; }
           .pj-detail { position: absolute; inset: 10px var(--pj-edge) 6px; }
           .pj-swap { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: start; }
-          .pj-photo { height: 74px; }
+          .pj-photo { min-height: 0; max-height: 140px; }
           .pj-words { gap: 6px; }
           .pj-name { font-size: 21px; }
           .pj-award { display: none; }
@@ -139,7 +141,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
         <div className="pj-detail">
           {shown && (
             <div className="pj-swap" key={shown.slug}>
-              <div className="pj-photo">
+              <div className="pj-photo" style={shown.aspect ? ({ "--pj-aspect": shown.aspect } as React.CSSProperties) : undefined}>
                 <Image src={shown.image} alt="" fill sizes="(max-width: 860px) 112px, 540px" />
               </div>
               <div className="pj-words">
