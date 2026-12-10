@@ -128,33 +128,6 @@ export default function BrainPage({
               zIndex: 2,
             }}
           />
-          {/* The brain fades out behind the intro text at the top and the caption above the nav, so
-              its particles and glows don't sit under the words. On a wide screen the fade is a soft
-              pool the size of the text, and hubs off to the side of it keep their full glow. */}
-          <div
-            style={{
-              position: "absolute",
-              inset: "0 0 auto 0",
-              height: isMobile ? 220 : 400,
-              pointerEvents: "none",
-              background: isMobile
-                ? "linear-gradient(to bottom, rgba(3,6,14,0.9) 0%, rgba(3,6,14,0.84) 58%, rgba(3,6,14,0) 100%)"
-                : "radial-gradient(ellipse 540px 270px at 50% 120px, rgba(3,6,14,0.92) 0%, rgba(3,6,14,0.88) 55%, rgba(3,6,14,0) 100%)",
-              zIndex: 2,
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              inset: "auto 0 0 0",
-              height: isMobile ? 150 : 230,
-              pointerEvents: "none",
-              background: isMobile
-                ? "linear-gradient(to top, rgba(3,6,14,0.9) 0%, rgba(3,6,14,0.8) 50%, rgba(3,6,14,0) 100%)"
-                : "radial-gradient(ellipse 400px 220px at 50% 100%, rgba(3,6,14,0.92) 0%, rgba(3,6,14,0.84) 55%, rgba(3,6,14,0) 100%)",
-              zIndex: 2,
-            }}
-          />
           <Grain />
 
           <Brain3D
@@ -327,10 +300,10 @@ export default function BrainPage({
               <div
                 style={{
                   fontFamily: "var(--font-sans)",
-                  fontSize: isMobile ? 12 : 14,
+                  fontSize: isMobile ? 12 : 13,
                   lineHeight: 1.5,
-                  color: "rgba(220, 238, 255, 0.9)",
-                  fontWeight: 400,
+                  color: ICE.mid,
+                  fontWeight: 300,
                   letterSpacing: 0.2,
                   maxWidth: 560,
                   margin: isMobile ? "8px auto 0" : "12px auto 0",
@@ -347,7 +320,7 @@ export default function BrainPage({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 16,
-                    opacity: 0.8,
+                    opacity: 0.55,
                   }}
                 >
                   {[
@@ -395,10 +368,10 @@ export default function BrainPage({
               )}
               <div
                 style={{
-                  fontSize: isMobile ? 10 : 11,
-                  letterSpacing: 2.2,
+                  fontSize: isMobile ? 9 : 10,
+                  letterSpacing: 2.4,
                   textTransform: "uppercase",
-                  color: ICE.mid,
+                  color: ICE.low,
                   marginTop: isMobile ? 10 : 14,
                   fontWeight: 400,
                 }}
@@ -419,10 +392,10 @@ export default function BrainPage({
                 transform: "translateX(-50%)",
                 zIndex: 3,
                 pointerEvents: "none",
-                fontSize: 11,
-                letterSpacing: 2.2,
+                fontSize: 10,
+                letterSpacing: 2.4,
                 textTransform: "uppercase",
-                color: ICE.mid,
+                color: ICE.low,
                 fontWeight: 400,
                 display: "flex",
                 alignItems: "center",

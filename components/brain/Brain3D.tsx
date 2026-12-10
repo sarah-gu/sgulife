@@ -43,19 +43,7 @@ type Props = {
   dreaming?: boolean;
 };
 
-// Where a hub is on screen. `front` runs from 1, facing the viewer, to -1 at the back of the brain.
-type HubScreen = { x: number; y: number; fromBottom: number; fromCentre: number; front: number; idx: number };
-
-// The intro text sits at the top of the page and the nav at the bottom, both centred. A hub's
-// name hides while the hub is behind either: within `top` or `bottom` pixels of that edge and
-// within `topHalf` or `bottomHalf` pixels of the centre line. It comes back over LABEL_RAMP pixels.
-// On a phone the intro runs the full width.
-const LABEL_CLEAR = {
-  desktop: { top: 215, topHalf: 310, bottom: 225, bottomHalf: 255 },
-  mobile: { top: 135, topHalf: 9999, bottom: 125, bottomHalf: 9999 },
-};
-const LABEL_RAMP = 40;
-const ramp = (d: number, from: number, over: number) => Math.max(0, Math.min(1, (d - from) / over));
+type HubScreen = { x: number; y: number; z: number; idx: number };
 
 // A press that travels further than this is a drag, and letting go of it is not a click. A finger
 // wanders more than a mouse during a tap, so it gets more room.
@@ -726,17 +714,11 @@ export default function Brain3D({
       const screenRect = renderer.domElement.getBoundingClientRect();
       hubMeshes.forEach((m, i) => {
         m.getWorldPosition(v);
-        // The brain turns about the origin and the camera looks down the z axis at it.
-        const front = v.z / (v.length() || 1);
         v.project(camera);
-        const x = (v.x * 0.5 + 0.5) * screenRect.width;
-        const y = (-v.y * 0.5 + 0.5) * screenRect.height;
         out.push({
-          x,
-          y,
-          fromBottom: screenRect.height - y,
-          fromCentre: Math.abs(x - screenRect.width / 2),
-          front,
+          x: (v.x * 0.5 + 0.5) * screenRect.width,
+          y: (-v.y * 0.5 + 0.5) * screenRect.height,
+          z: v.z,
           idx: i,
         });
       });
@@ -800,16 +782,7 @@ export default function Brain3D({
         hubScreen.map((h) => {
           const cat = hubs[h.idx];
           const isActive = h.idx === activeHub || h.idx === expandedHub;
-          // Every hub is named, brighter on the half of the brain facing the viewer. A name hides
-          // while its hub is behind the text at the top or bottom of the page.
-          const clear = isMobile ? LABEL_CLEAR.mobile : LABEL_CLEAR.desktop;
-          const near = ramp(h.front, -0.2, 0.6);
-          const opacity =
-            (0.62 + 0.38 * near) *
-            Math.min(
-              Math.max(ramp(h.y, clear.top, LABEL_RAMP), ramp(h.fromCentre, clear.topHalf, LABEL_RAMP)),
-              Math.max(ramp(h.fromBottom, clear.bottom, LABEL_RAMP), ramp(h.fromCentre, clear.bottomHalf, LABEL_RAMP)),
-            );
+          const opacity = h.z < 0.55 ? 1 : Math.max(0, 1 - (h.z - 0.55) * 4);
           return (
             <div
               key={cat.id}
@@ -818,25 +791,60 @@ export default function Brain3D({
                 position: "absolute",
                 left: h.x,
                 top: h.y,
-                // Below the hub's glow, which is larger on the near side and when the hub is hovered.
-                transform: `translate(-50%, ${(isMobile ? 16 + 6 * near : 30 + 14 * near) + (isActive ? 8 : 0)}px)`,
+                transform: "translate(-50%, -50%)",
                 pointerEvents: "none",
                 opacity,
-                transition: "opacity 0.3s ease, transform 0.3s ease",
+                transition: "opacity 0.3s ease",
+                fontFamily: "var(--font-sans)",
                 zIndex: 4,
-                userSelect: "none",
-                whiteSpace: "nowrap",
-                fontFamily: "var(--font-serif)",
-                fontStyle: "italic",
-                fontSize: isMobile ? 14 : 18,
-                fontWeight: 500,
-                lineHeight: 1.15,
-                letterSpacing: 0.2,
-                color: ICE.hi,
-                textShadow: "0 0 12px rgba(2,4,10,1), 0 0 4px rgba(2,4,10,0.9), 0 1px 2px rgba(2,4,10,0.9)",
               }}
             >
-              {cat.label}
+              <div
+                style={{
+                  transform: `translate(0, ${(isMobile ? 18 : 22) + (isActive ? 4 : 0)}px)`,
+                  textAlign: "center",
+                  minWidth: isMobile ? 88 : 110,
+                  userSelect: "none",
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: isMobile ? 8 : 9,
+                    letterSpacing: isMobile ? 1.4 : 1.8,
+                    textTransform: "uppercase",
+                    color: ICE.accent,
+                    opacity: 0.7,
+                    fontFamily: "ui-monospace, monospace",
+                    marginBottom: 3,
+                  }}
+                >
+                  {cat.region}
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-serif)",
+                    fontSize: isMobile ? 13 : 16,
+                    lineHeight: 1.15,
+                    color: ICE.hi,
+                    letterSpacing: 0.2,
+                    fontStyle: "italic",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {cat.label}
+                </div>
+                <div
+                  style={{
+                    fontSize: isMobile ? 9 : 10,
+                    color: ICE.low,
+                    marginTop: 3,
+                    letterSpacing: 0.4,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {cat.stat}
+                </div>
+              </div>
             </div>
           );
         })}
