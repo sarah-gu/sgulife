@@ -275,6 +275,7 @@ export type ProjectItem = {
   description: string;
   link?: string;
   image: string;
+  focus?: string; // which part of the image its tall panel shows, as a CSS object-position; the middle if unset
 };
 
 export type VisitedCountry = {

@@ -701,12 +701,8 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
 
 // ── Projects ────────────────────────────────────────────────────────────
 function ProjectsView({ items }: { items: ProjectItem[] }) {
-  return (
-    <>
-      <HubTitle eyebrow={`${spellOut(items.length)} builds`} headline="Projects for fun." />
-      <ProjectShelf items={items} />
-    </>
-  );
+  // The shelf lays out its own heading, at the foot of the space beside the panels.
+  return <ProjectShelf items={items} eyebrow={`${spellOut(items.length)} builds`} headline="Projects for fun." />;
 }
 
 // ── Travel ──────────────────────────────────────────────────────────────

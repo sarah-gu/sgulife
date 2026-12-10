@@ -210,6 +210,7 @@
         "slug": "twin",
         "name": "Twin",
         "image": "/sgu/twin.png",
+        "focus": "41% 50%",
         "description": "Text an AI version of me. There are two, Claude with a long prompt and a small model fine-tuned on my iMessages, and you vote on which one sounds more like me.",
         "link": "https://twin.sgu.life"
       },
