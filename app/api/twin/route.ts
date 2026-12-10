@@ -5,7 +5,6 @@
 // on the logged-in Claude plan instead. That path never runs in production.
 
 import { spawn } from "node:child_process";
-import { timingSafeEqual } from "node:crypto";
 import { tmpdir } from "node:os";
 import Anthropic from "@anthropic-ai/sdk";
 import { after } from "next/server";
@@ -116,29 +115,18 @@ async function readBody(req: Request): Promise<unknown | null> {
 
 const DEV_USE_PLAN = process.env.NODE_ENV !== "production" && process.env.TWIN_DEV_USE_PLAN === "1";
 
-// A second, fine-tuned twin for people Sarah invites. She shares a link, twin.sgu.life/?k=<key>;
-// the page then shows a switch and sends the key with each request for this model. Deployed, it
-// answers only when both of these are set and the request carries the right key:
-//   TINKER_API_KEY      her Tinker key, server side only
-//   TWIN_FINETUNE_KEY   the invite key, at least 24 characters
-// Everyone else gets the Sonnet twin. In local development the switch is always shown and no key
-// is needed; without the Tinker key it falls back to ~/Projects/voice-model/ui/chat_server.py.
+// A second, fine-tuned twin. The page shows it beside the Sonnet twin as an A/B game, open to
+// everyone. Deployed, it answers only when TINKER_API_KEY (her Tinker key, server side only) is set;
+// without it the site serves the Sonnet twin alone. In local development without the key it falls
+// back to ~/Projects/voice-model/ui/chat_server.py.
 const PROD = process.env.NODE_ENV === "production";
 const TINKER_URL = "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions";
 const TINKER_KEY = process.env.TINKER_API_KEY ?? "";
 // The checkpoint that answers: the cleaned run of 2026-11-28 (10,911 conversations, one pass), after
 // three red-team rounds. To change models, replace this path; it is useless to anyone without the Tinker key.
 const FINETUNE_MODEL = "tinker://778a20d9-ac46-5de7-a2c8-b9d900a150a1:train:0/sampler_weights/final";
+const FINETUNE_LABEL = "inkling-2-mini-ft-2026-11-28"; // its name in analytics, easier to read than the path
 const FINETUNE_HOSTED = Boolean(TINKER_KEY);
-const FINETUNE_KEY = process.env.TWIN_FINETUNE_KEY ?? "";
-
-/** True when the request carries the invite key. Compared in constant time. */
-function invited(body: unknown): boolean {
-  const key = (body as { key?: unknown } | null)?.key;
-  if (FINETUNE_KEY.length < 24 || typeof key !== "string") return false;
-  const a = Buffer.from(key), b = Buffer.from(FINETUNE_KEY);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 const FINETUNE_LOCAL_URL = PROD ? null : (process.env.TWIN_FINETUNE_URL ?? "http://127.0.0.1:4478");
 
 /** One reply from the fine-tuned model. Turns become alternating messages, the shape it was trained on. */
@@ -250,24 +238,17 @@ export async function POST(req: Request) {
   const ip = clientIp(req);
   const body = await readBody(req);
 
-  // The A/B game's invite check and votes are cheap, so they get their own small budget and do not
-  // use up the visitor's texts. Each twin also has its own per-address budget, since a player
-  // texts both.
-  const light = Boolean((body as { check?: unknown; vote?: unknown } | null)?.check || (body as { vote?: unknown } | null)?.vote);
-  const bucket = light ? `${ip}#light` : (body as { variant?: unknown } | null)?.variant === "finetune" ? `${ip}#finetune` : ip;
+  // A vote in the A/B game is cheap, so votes get their own small budget and do not use up the
+  // visitor's texts. Each twin also has its own per-address budget, since a player texts both.
+  const vote = (body as { vote?: unknown } | null)?.vote as { choice?: unknown; label?: unknown; sent?: { sonnet?: unknown; finetune?: unknown } } | undefined;
+  const bucket = vote ? `${ip}#light` : (body as { variant?: unknown } | null)?.variant === "finetune" ? `${ip}#finetune` : ip;
   if (!allowed(bucket)) return json({ error: "slow down" }, 429);
 
-  // The page asks whether an invite key is good before it shows the A/B game.
-  if ((body as { check?: unknown } | null)?.check === "invite") {
-    return json({ ok: PROD ? FINETUNE_HOSTED && invited(body) : true });
-  }
-
-  // A vote from the A/B game on the invite page: which twin sounds more like her.
-  const vote = (body as { vote?: unknown } | null)?.vote as { choice?: unknown; label?: unknown; sent?: { sonnet?: unknown; finetune?: unknown } } | undefined;
+  // A vote from the A/B game: which twin sounds more like her. There is no game without the fine-tuned twin.
   if (vote) {
     const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(999, Math.floor(n))) : 0);
     const cid = (body as { cid?: unknown }).cid;
-    if ((PROD && !invited(body)) || (vote.choice !== "sonnet" && vote.choice !== "finetune") || (vote.label !== "A" && vote.label !== "B")) {
+    if ((PROD && !FINETUNE_HOSTED) || (vote.choice !== "sonnet" && vote.choice !== "finetune") || (vote.label !== "A" && vote.label !== "B")) {
       return json({ error: "bad request" }, 400);
     }
     recordVote({
@@ -284,22 +265,30 @@ export async function POST(req: Request) {
   const turns = parseTurns(body);
   if (!turns) return json({ error: "bad request" }, 400);
 
-  // The page sends a random id per visit so one visitor's exchanges group into a conversation.
-  const cid = (body as { cid?: unknown }).cid;
-  const conversationId = typeof cid === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(cid) ? cid : crypto.randomUUID();
+  // The page sends two random ids: one per browser (cid), so a visitor's chats and vote go together,
+  // and one per page load (visit), so the replies of one conversation go together.
+  const { cid, visit } = body as { cid?: unknown; visit?: unknown };
+  const id = (v: unknown) => (typeof v === "string" && /^[a-zA-Z0-9-]{8,64}$/.test(v) ? v : crypto.randomUUID());
+  const variant = (body as { variant?: unknown }).variant === "finetune" ? "finetune" : "sonnet";
+  const who = { visitorId: id(cid), visitId: id(visit), variant } as const;
+  const model = variant === "finetune" ? { model: FINETUNE_LABEL, provider: "tinker" } : { model: MODEL, provider: "anthropic" };
   const started = Date.now();
   const record = (reply: { reaction: string | null; texts: string[] }, extra: { inputTokens?: number; outputTokens?: number; error?: string } = {}) =>
-    recordExchange({ conversationId, turns, ...reply, model: MODEL, latencySeconds: (Date.now() - started) / 1000, ...extra });
+    recordExchange({ ...who, turns, ...reply, ...model, latencySeconds: (Date.now() - started) / 1000, ...extra });
   after(flushExchanges); // send analytics once the reply is on its way
 
   try {
-    if ((body as { variant?: unknown }).variant === "finetune") {
-      if (PROD && !(FINETUNE_HOSTED && invited(body))) return json({ error: "bad request" }, 400);
-      // Nothing from this model is recorded to analytics, including when it fails.
+    if (variant === "finetune") {
+      if (PROD && !FINETUNE_HOSTED) return json({ error: "bad request" }, 400);
       try {
-        return json(toReply(await viaFinetune(turns)));
+        const reply = toReply(await viaFinetune(turns));
+        record(reply);
+        return json(reply);
       } catch (error) {
-        console.error(`twin: fine-tune failed: ${error instanceof Error ? error.message : "unknown error"}`);
+        // Only the reason is kept. Tinker's response body is never logged or recorded.
+        const reason = (error instanceof Error ? error.message : "unknown error").slice(0, 120);
+        console.error(`twin: fine-tune failed: ${reason}`);
+        record({ reaction: null, texts: [] }, { error: reason });
         return json({ error: "upstream" }, 502);
       }
     }

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OPENERS } from "@/lib/twin/openers";
-import { visitorId } from "@/lib/twin/visitor";
+import { visitKey, visitorId } from "@/lib/twin/visitor";
 import styles from "./twin.module.css";
 
 type Tapback = "heart" | "!!" | "haha" | "like" | "?";
 type Msg = { id: number; from: "visitor" | "sarah"; text: string; failed?: boolean; reaction?: Tapback };
 type Reply = { reaction: Tapback | null; texts: string[] };
-/** Which model answers. "finetune" is the invite-only second twin; see TwinSwitch.tsx. */
+/** Which model answers. "finetune" is the second twin in the A/B game; see TwinSwitch.tsx. */
 export type TwinVariant = "sonnet" | "finetune";
 
 const AVATAR = "/sgu/sarahgu.jpg";
@@ -63,12 +63,11 @@ const TAPBACK_PREVIEW: Record<Tapback, string> = { heart: "Loved", "!!": "Emphas
 
 type Props = {
   variant?: TwinVariant;
-  inviteKey?: string;
   /** Called each time this twin answers a text (the A/B game counts them). */
   onAnswered?: (variant: TwinVariant) => void;
 };
 
-export default function TwinChat({ variant = "sonnet", inviteKey = "", onAnswered }: Props) {
+export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
@@ -147,7 +146,7 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onAnswere
       const pending = fetch("/api/twin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ turns, cid: visitorId(), ...(variant === "finetune" ? { variant, ...(inviteKey ? { key: inviteKey } : {}) } : {}) }),
+        body: JSON.stringify({ turns, cid: visitorId(), visit: visitKey(), ...(variant === "finetune" ? { variant } : {}) }),
         signal: ctl.signal,
       });
       await sleep(500, ctl.signal);
@@ -183,7 +182,7 @@ export default function TwinChat({ variant = "sonnet", inviteKey = "", onAnswere
         return m.map((x, i) => (i === last ? { ...x, failed: true } : x));
       });
     }
-  }, [variant, inviteKey, onAnswered]);
+  }, [variant, onAnswered]);
 
   const send = useCallback(() => {
     const text = draft.trim().slice(0, 300);

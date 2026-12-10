@@ -24,7 +24,8 @@ export const viewport: Viewport = {
 };
 
 export default function TwinPage() {
-  // Everyone gets the Sonnet twin. An invite link adds a switch to the fine-tuned one (see
-  // TwinSwitch.tsx); local development always shows the switch.
-  return <TwinSwitch always={process.env.NODE_ENV !== "production"} />;
+  // Everyone gets the A/B game between the Sonnet twin and the fine-tuned one (see TwinSwitch.tsx).
+  // The fine-tuned twin needs the server's Tinker key, read here when the page is built; without it
+  // the page is the Sonnet twin alone. Local development always shows the game.
+  return <TwinSwitch game={process.env.NODE_ENV !== "production" || Boolean(process.env.TINKER_API_KEY)} />;
 }

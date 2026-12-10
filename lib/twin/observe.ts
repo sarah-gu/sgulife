@@ -26,11 +26,14 @@ function posthog(): PostHog | null {
 }
 
 export type Exchange = {
-  conversationId: string; // random id the page makes for one visit
+  visitorId: string; // the page's id for this browser, shared with its vote
+  visitId: string; // the page's id for one page load
+  variant: "sonnet" | "finetune"; // which twin answered
   turns: TwinTurn[]; // the conversation the twin was replying to
   reaction: string | null;
   texts: string[];
   model: string;
+  provider: string;
   latencySeconds: number;
   inputTokens?: number;
   outputTokens?: number;
@@ -45,14 +48,16 @@ export function recordExchange(x: Exchange): void {
     const lastVisitor = [...x.turns].reverse().find((t) => t.from === "visitor")?.text ?? "";
     const reply = [x.reaction ? `[${x.reaction}]` : "", ...x.texts].filter(Boolean).join("\n");
     ph.capture({
-      distinctId: x.conversationId,
+      distinctId: x.visitorId,
       event: "$ai_generation",
       properties: {
-        $ai_trace_id: crypto.randomUUID(),
-        $ai_session_id: x.conversationId, // groups a visit's exchanges into one conversation
+        // One trace per conversation: every reply one twin gave during one page load. One session
+        // per page load, so a visitor's conversations with both twins sit side by side.
+        $ai_trace_id: `${x.visitId}-${x.variant}`,
+        $ai_session_id: x.visitId,
         $ai_span_name: "twin reply",
         $ai_model: x.model,
-        $ai_provider: "anthropic",
+        $ai_provider: x.provider,
         $ai_input: x.turns.map((t) => ({ role: t.from === "sarah" ? "assistant" : "user", content: t.text })),
         $ai_output_choices: [{ role: "assistant", content: reply }],
         $ai_input_tokens: x.inputTokens,
@@ -63,6 +68,7 @@ export function recordExchange(x: Exchange): void {
         twin_visitor_text: lastVisitor,
         twin_reply: reply,
         twin_turn_count: x.turns.length,
+        twin_variant: x.variant,
         // Visitors are anonymous: no person profile, and no location from the server's address.
         $process_person_profile: false,
         $geoip_disable: true,

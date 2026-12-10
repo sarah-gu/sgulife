@@ -1,11 +1,9 @@
 "use client";
 
-// The twin page. Everyone gets the Sonnet twin (the prompt in lib/twin/prompt.ts). Someone who opens
-// an invite link, twin.sgu.life/?k=<key>, gets a small game instead: two twins called A and B (the
-// Sonnet one and a fine-tuned one, in a random order per visitor), a note explaining the game, and
-// a Vote button. The key is kept for that browser tab, taken out of the address bar, and checked
-// by /api/twin on every request. Votes are recorded as "twin_vote" events (lib/twin/observe.ts).
-// Local development always shows the game.
+// The twin page: a small game for every visitor. Two twins called A and B (the Sonnet one, whose
+// prompt is in lib/twin/prompt.ts, and a fine-tuned one, in a random order per visitor), a note
+// explaining the game, and a Vote button. Votes are recorded as "twin_vote" events
+// (lib/twin/observe.ts). With `game` off (no fine-tuned twin on the server) it is the Sonnet twin alone.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { visitorId } from "@/lib/twin/visitor";
@@ -35,9 +33,8 @@ const primary: React.CSSProperties = {
   border: 0, borderRadius: 999, padding: "8px 18px", cursor: "pointer", background: "#0a84ff", color: "#fff", font: "600 14px -apple-system, system-ui, sans-serif",
 };
 
-export default function TwinSwitch({ always = false }: { always?: boolean }) {
-  const [inviteKey, setInviteKey] = useState("");
-  const [started, setStarted] = useState(false); // the game is on: local development, or an accepted invite key
+export default function TwinSwitch({ game }: { game: boolean }) {
+  const [started, setStarted] = useState(false); // the game is on, once this browser's A/B order is known
   const [order, setOrder] = useState<TwinVariant[]>(BOTH);
   const [variant, setVariant] = useState<TwinVariant>("sonnet");
   const [intro, setIntro] = useState(false);
@@ -47,36 +44,12 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
   const answered = useRef<Record<TwinVariant, number>>({ sonnet: 0, finetune: 0 }); // texts each twin has answered
 
   useEffect(() => {
-    try {
-      const url = new URL(window.location.href);
-      const k = url.searchParams.get("k");
-      if (k) {
-        sessionStorage.setItem("twin-invite", k);
-        url.searchParams.delete("k");
-        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
-      }
-      const key = sessionStorage.getItem("twin-invite") ?? "";
-      if (!key && !always) return;
-      if (key && !always) {
-        // Only a key the server accepts turns the game on; a wrong or expired link gets the normal twin.
-        fetch("/api/twin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ check: "invite", key }) })
-          .then(async (r) => {
-            if (!r.ok) return; // rate limited or a server problem: keep the key, a reload tries again
-            const d = (await r.json()) as { ok?: boolean };
-            if (d.ok) start(key);
-            else sessionStorage.removeItem("twin-invite");
-          })
-          .catch(() => { /* offline or blocked: stay on the normal twin */ });
-        return;
-      }
-      start(key);
-    } catch { /* storage is blocked: this visit gets the public twin only */ }
+    if (game) start();
 
-    function start(key: string) {
-      setInviteKey(key);
+    function start() {
       setStarted(true);
       // Which twin is "A" is random and then fixed for this browser, so a vote keeps meaning the same
-      // twin when the link is opened again. The vote is saved as the twin, not the letter.
+      // twin when the page is opened again. The vote is saved as the twin, not the letter.
       let first: string | null = null;
       let seen = false;
       let pick: string | null = null;
@@ -97,7 +70,7 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
       setIntro(!seen);
       if (pick === "sonnet" || pick === "finetune") setVoted(LABELS[next.indexOf(pick)]);
     }
-  }, [always]);
+  }, [game]);
   const on = started;
 
   const onAnswered = useCallback((v: TwinVariant) => {
@@ -115,7 +88,7 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
     fetch("/api/twin", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ vote: { choice, label, sent: answered.current }, cid: visitorId(), ...(inviteKey ? { key: inviteKey } : {}) }),
+      body: JSON.stringify({ vote: { choice, label, sent: answered.current }, cid: visitorId() }),
     }).catch(() => { /* a lost vote is not worth an error on screen */ });
   };
 
@@ -187,7 +160,7 @@ export default function TwinSwitch({ always = false }: { always?: boolean }) {
           inert={variant !== id}
           style={{ ...(on ? { "--twin-switch": "32px" } : {}), ...(variant === id ? {} : { visibility: "hidden", pointerEvents: "none" }) } as React.CSSProperties}
         >
-          <TwinChat variant={id} inviteKey={inviteKey} onAnswered={onAnswered} />
+          <TwinChat variant={id} onAnswered={onAnswered} />
         </div>
       ))}
     </>

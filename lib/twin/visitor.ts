@@ -19,3 +19,10 @@ export function visitorId(): string {
     return (memory ||= crypto.randomUUID());
   }
 }
+
+// One id per page load, shared by both twins. Analytics uses it to keep the replies of one
+// conversation together and to tell one sitting from the next.
+let visit = "";
+export function visitKey(): string {
+  return (visit ||= crypto.randomUUID());
+}
