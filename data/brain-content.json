@@ -148,7 +148,7 @@
         "spans": [{ "from": "2026-04", "label": "Apr 2026 to now" }],
         "logo": "/sgu/logos/neo.png",
         "blurb": "Neo Residency 2026. San Francisco.",
-        "details": "I left Citadel in April 2026 to start something new, and was part of the 2026 Neo Residency. I'm heads-down on it for now, and happy to talk about it over coffee if you reach out."
+        "details": "I left Citadel Securities in April 2026 to start a company and was part of the 2026 Neo Residency. Reach out if you'd like to talk about it."
       },
       {
         "slug": "citadel-securities",
@@ -161,7 +161,7 @@
         ],
         "logo": "/sgu/logos/citadel.png",
         "blurb": "Market-making firm.",
-        "details": "I interned here in the summer of 2023 and came back full-time in 2024, on a full-stack team. I built internal tools for trading systems until I left in April 2026."
+        "details": "I interned in the summer of 2023 and returned full-time in 2024 as a full-stack engineer, building internal tools for trading systems until April 2026."
       },
       {
         "slug": "phia",
@@ -171,7 +171,7 @@
         "spans": [{ "from": "2024-01", "to": "2024-05", "label": "Spring 2024, part-time" }],
         "logo": "/sgu/logos/phia.png",
         "blurb": "Pre-seed secondhand e-commerce startup led by Phoebe Gates and Sophia Kianni.",
-        "details": "I built the pipeline for tracking purchases through the UTM parameters on affiliate links. It scraped data from at least five partner networks and streamed it into BigQuery on a daily cron job in GCP. I also owned the Amplitude dashboard, where I instrumented over 30 user-interaction metrics like DAU/MAU, average order value and retention."
+        "details": "I built the pipeline that tracks purchases through UTM parameters on affiliate links, scraping at least five partner networks and loading the data into BigQuery on a daily GCP cron job. I also owned the Amplitude dashboard and instrumented over 30 user-interaction metrics, including DAU/MAU, average order value and retention."
       },
       {
         "slug": "vivid",
@@ -181,7 +181,7 @@
         "spans": [{ "from": "2023-01", "to": "2023-05", "label": "Spring 2023" }],
         "logo": "/sgu/logos/vivid.png",
         "blurb": "Three-person pre-seed startup turning Figma designs into frontend code.",
-        "details": "I ran the company's onboarding workflow, which meant building an internal tool that uses AI to link React components to their matching Figma designs. The whole UX was mine to design and ship, from the Figma prototype to the build in React, TypeScript and Tailwind. I also got to sit in on client meetings, investor updates and customer-validation calls."
+        "details": "I ran the company's onboarding workflow, building an internal tool that uses AI to link React components to their Figma designs. I designed and shipped the UX, from the Figma prototype to the build in React, TypeScript and Tailwind, and joined client meetings, investor updates and customer-validation calls."
       },
       {
         "slug": "microsoft",
@@ -191,7 +191,7 @@
         "spans": [{ "from": "2022-06", "to": "2022-08", "label": "Summer 2022" }],
         "logo": "/sgu/logos/microsoft.png",
         "blurb": "Azure App Services monitoring team.",
-        "details": "I built a new monitoring pipeline for Azure App Services that logged 30 times as many metrics as before. It pulled data from more than 2,500 cloud servers and tied together at least four Azure platforms to stream the logs into a Kusto database. Once deployed, it tracked every Azure App Service server in production."
+        "details": "I built a monitoring pipeline for Azure App Services that logged 30 times as many metrics as before. It collected data from more than 2,500 cloud servers, integrated at least four Azure platforms to stream logs into a Kusto database, and tracked every App Service server in production."
       },
       {
         "slug": "meta",
@@ -201,7 +201,7 @@
         "spans": [{ "from": "2021-06", "to": "2021-08", "label": "Summer 2021" }],
         "logo": "/sgu/logos/meta.png",
         "blurb": "Facebook University, Meta's program for early-career engineers.",
-        "details": "I built an iOS app on my own for sharing and transcribing notes, written in Objective-C. It used Apple's Core ML to convert handwriting in photos to text, and it could sort notes by class, search them by caption and find friends."
+        "details": "I independently built an iOS app in Objective-C for sharing and transcribing notes. It used Apple's Core ML to convert handwriting in photos to text and supported sorting notes by class, searching by caption and finding friends."
       },
       {
         "slug": "mitre",
@@ -215,7 +215,7 @@
         ],
         "logo": "/sgu/logos/mitre.png",
         "blurb": "Federally funded R&D center.",
-        "details": "My first summer, in 2018, I worked on a machine-learning pipeline for decoding brainwaves into text, designing neural nets that read denoised EEG data. In 2019 I found that BERT was vulnerable to an adversarial attack that leaks its training data, and white-box simulations across at least 15 tests exposed up to 70% of that data. My last summer I implemented at least ten detection networks for infrared images in PyTorch and TensorFlow, and the model I ended up with was 93% accurate, better than the outside client needed."
+        "details": "In 2018 I designed neural networks that read denoised EEG data for a machine-learning pipeline decoding brainwaves into text. In 2019 I showed that BERT is vulnerable to an adversarial attack that leaks its training data, exposing up to 70% of it in white-box simulations across at least 15 tests. In 2020 I implemented at least ten detection networks for infrared images in PyTorch and TensorFlow, and the final model reached 93% accuracy, exceeding the external client's requirement."
       },
       {
         "slug": "chick-fil-a",
@@ -225,7 +225,7 @@
         "spans": [{ "from": "2017-06", "to": "2017-08", "label": "2017" }],
         "logo": "/sgu/logos/chick-fil-a.png",
         "blurb": "",
-        "details": "I worked at Chick-fil-A the summer of 2017."
+        "details": "I worked here during the summer of 2017."
       }
     ],
 
