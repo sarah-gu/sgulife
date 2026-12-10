@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "gen:world-paths": "node scripts/generate-world-paths.mjs"
+    "gen:world-paths": "node scripts/generate-world-paths.mjs",
+    "sync:substack": "node scripts/sync-substack.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.11.0",

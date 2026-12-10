@@ -3,8 +3,10 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import BlogCarousel from "./BlogCarousel";
 import {
   ICE,
+  type BlogDetail,
   type DetailContent,
   type ExperienceItem,
   type Hub,
@@ -164,6 +166,7 @@ export default function NeuronDetail({
         )}
         {hubId === "projects" && <ProjectsView items={details.projects} />}
         {hubId === "travel" && <TravelView travel={details.travel} />}
+        {hubId === "blog" && <BlogView blog={details.blog} />}
         {prev && next && (
           <NeuronFooter prev={prev} next={next} onNavigate={onNavigate} />
         )}
@@ -873,6 +876,23 @@ function TravelView({ travel }: { travel: TravelDetail }) {
             <PhotoStrip photos={travel.photos} />
           </div>
         </div>
+      </div>
+    </>
+  );
+}
+
+// ── Blog ────────────────────────────────────────────────────────────────
+function BlogView({ blog }: { blog: BlogDetail }) {
+  const n = blog.posts.length;
+  return (
+    <>
+      <HubTitle
+        eyebrow={`${spellOut(n)} ${n === 1 ? "post" : "posts"}`}
+        headline={blog.headline}
+        summary={blog.summary}
+      />
+      <div className="hd-pad" style={{ paddingBottom: 80 }}>
+        <BlogCarousel posts={blog.posts} home={blog.home} />
       </div>
     </>
   );

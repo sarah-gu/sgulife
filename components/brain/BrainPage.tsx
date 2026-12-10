@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ICE,
+  postDay,
   type BrainData,
   type Hub,
   type HubId,
@@ -578,6 +579,13 @@ function SubHoverChip({
     title = sub.label;
     const wheres = Array.from(new Set(photos.map((p) => p.where)));
     subtitle = wheres.join(" · ");
+  } else if (sub.kind === "post") {
+    const post = details.blog.posts.find((p) => p.slug === sub.slug);
+    if (post) {
+      thumb = post.image || null;
+      title = post.title;
+      subtitle = [postDay(post.date), post.subtitle].filter(Boolean).join(" · ");
+    }
   } else if (sub.kind === "link") {
     const link = details.about.links.find(
       (l) => l.label.toLowerCase() === sub.slug.toLowerCase(),
@@ -724,7 +732,7 @@ function HubNav({
             onBlur={() => onHoverHub(null)}
             onClick={() => onPickHub(i)}
             style={{
-              padding: compact ? "8px 12px" : "8px 14px",
+              padding: compact ? "8px 10px" : "8px 14px", // five hubs have to fit a 360px-wide phone
               borderRadius: 999,
               border: active
                 ? `0.5px solid ${ICE.accent}`

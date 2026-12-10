@@ -73,7 +73,7 @@ export function fissureKeep(x: number, y: number, z: number): number {
 }
 
 // ── Hubs ────────────────────────────────────────────────────────────────
-export type HubId = "projects" | "about" | "experience" | "travel";
+export type HubId = "projects" | "about" | "experience" | "travel" | "blog";
 
 export type HubBase = {
   id: HubId;
@@ -106,6 +106,14 @@ export const HUBS_BASE: HubBase[] = [
     label: "Travel",
     region: "Parietal",
     dir: [0.55, 0.2, 0.75],
+  },
+  {
+    // Broca's area is the brain's region for producing language. This spot sits front and right,
+    // well clear of the other four hubs and their sub-dots.
+    id: "blog",
+    label: "Blog",
+    region: "Broca",
+    dir: [0.6, -0.7, 0.1],
   },
   {
     id: "about",
@@ -151,7 +159,7 @@ export function tripSlug(name: string): string {
 }
 
 // ── Sub-dots (children of a hub) ────────────────────────────────────────
-export type SubDotKind = "project" | "experience" | "trip" | "link";
+export type SubDotKind = "project" | "experience" | "trip" | "link" | "post";
 
 export type SubDot = {
   id: string;
@@ -290,11 +298,40 @@ export type TravelDetail = {
   photos: TravelPhoto[];
 };
 
+// One Substack post, as written by scripts/sync-substack.mjs into data/blog-posts.json.
+export type BlogPost = {
+  slug: string;
+  title: string;
+  subtitle: string;
+  date: string; // the day it was published, YYYY-MM-DD
+  published: string;
+  url: string;
+  image: string;
+  excerpt: string;
+  minutes: number; // reading time
+};
+
+export type BlogDetail = {
+  headline: string;
+  summary: string;
+  home: string; // the Substack itself
+  posts: BlogPost[]; // newest first
+};
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-12-03" as "Dec 3, 2026". Reads the string as written, so it is the same in every time zone. */
+export function postDay(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${MONTHS[m - 1] ?? ""} ${d}, ${y}`;
+}
+
 export type DetailContent = {
   about: AboutDetail;
   experience: ExperienceItem[];
   projects: ProjectItem[];
   travel: TravelDetail;
+  blog: BlogDetail;
 };
 
 // ── "Now" readout (header easter egg) ───────────────────────────────────

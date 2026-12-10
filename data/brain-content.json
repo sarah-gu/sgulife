@@ -394,6 +394,10 @@
           "trip": "Southeast Asia"
         }
       ]
+    },
+    "blog": {
+      "headline": "Writing.",
+      "summary": "Essays I publish on Substack. Newest first."
     }
   }
 }

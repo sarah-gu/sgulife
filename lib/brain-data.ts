@@ -1,6 +1,9 @@
 import {
   HUBS_BASE,
+  postDay,
   tripSlug,
+  type BlogDetail,
+  type BlogPost,
   type BrainData,
   type Hub,
   type HubId,
@@ -10,11 +13,15 @@ import {
   type DetailContent,
 } from "./brain";
 import content from "@/data/brain-content.json";
+import blogPosts from "@/data/blog-posts.json";
 
+// The blog hub is built from the synced Substack posts (data/blog-posts.json, written by
+// `npm run sync:substack`); the content file holds only its headline and summary.
+type WrittenHubId = Exclude<HubId, "blog">;
 type RawContent = {
-  hubs: Record<HubId, { stat: string; recent: string }>;
-  neurons: Record<HubId, NeuronContent>;
-  details: DetailContent;
+  hubs: Record<WrittenHubId, { stat: string; recent: string }>;
+  neurons: Record<WrittenHubId, NeuronContent>;
+  details: Omit<DetailContent, "blog"> & { blog: Pick<BlogDetail, "headline" | "summary"> };
   now: NowContent;
 };
 
@@ -66,32 +73,55 @@ function buildSubDots(details: DetailContent): SubDot[] {
     });
   });
 
+  details.blog.posts.forEach((post) => {
+    subs.push({
+      id: `blog:${post.slug}`,
+      parentId: "blog",
+      label: post.title,
+      slug: post.slug,
+      kind: "post",
+    });
+  });
+
   return subs;
 }
 
 export function loadBrainData(): BrainData {
   const c = content as unknown as RawContent;
 
-  const hubs: Hub[] = HUBS_BASE.map((b) => ({
-    ...b,
-    stat: c.hubs[b.id].stat,
-    recent: c.hubs[b.id].recent,
-  }));
+  const posts = blogPosts.posts as BlogPost[];
+  const postCount = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
+  const details: DetailContent = {
+    ...c.details,
+    blog: { ...c.details.blog, home: blogPosts.home, posts },
+  };
+
+  const hubs: Hub[] = HUBS_BASE.map((b) =>
+    b.id === "blog"
+      ? { ...b, stat: postCount, recent: posts[0]?.title ?? "" }
+      : { ...b, stat: c.hubs[b.id].stat, recent: c.hubs[b.id].recent },
+  );
 
   const visitedCount = c.details.travel.visited.length;
-  const neurons: typeof c.neurons = {
+  const neurons: BrainData["neurons"] = {
     ...c.neurons,
     travel: {
       ...c.neurons.travel,
       metric: { ...c.neurons.travel.metric, value: String(visitedCount) },
+    },
+    blog: {
+      headline: details.blog.headline,
+      summary: details.blog.summary,
+      threads: posts.slice(0, 3).map((p) => ({ label: postDay(p.date), text: p.title })),
+      metric: { value: String(posts.length), unit: "posts", sub: "on Substack" },
     },
   };
 
   return {
     hubs,
     neurons,
-    details: c.details,
-    subDots: buildSubDots(c.details),
+    details,
+    subDots: buildSubDots(details),
     now: c.now,
   };
 }
