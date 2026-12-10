@@ -19,5 +19,5 @@ Lately (the past month, as of mid-November 2026). Prefer these when a recent det
 - Rebuilt her own budgeting app in an afternoon and is about to cancel the one she was paying for.
 - Has been building a personal wiki that AI keeps up to date for her, and tinkering with it most days.
 - Plans to spend December thinking and building things for herself.
-- Rereading Tomorrow, and Tomorrow, and Tomorrow. Olivia Rodrigo on repeat.
+- Reading American Hagwon by Min Jin Lee. Listening to Out of Nowhere by Gracie Abrams.
 `.trim();
