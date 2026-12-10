@@ -149,7 +149,7 @@ export default function NeuronDetail({
       >
         {hubId === "about" && <AboutView about={details.about} />}
         {hubId === "experience" && (
-          <ExperienceView items={details.experience} school={details.school} asOf={details.asOf} />
+          <ExperienceView items={details.experience} schools={details.schools} asOf={details.asOf} />
         )}
         {hubId === "projects" && <ProjectsView items={details.projects} />}
         {hubId === "travel" && <TravelView travel={details.travel} />}
@@ -518,12 +518,12 @@ function AboutView({ about }: { about: AboutDetail }) {
 }
 
 // ── Experience ──────────────────────────────────────────────────────────
-function ExperienceView({ items, school, asOf }: { items: ExperienceItem[]; school: SchoolDetail; asOf: string }) {
-  // The timeline lays out its own heading, in the empty corner of the chart.
+function ExperienceView({ items, schools, asOf }: { items: ExperienceItem[]; schools: SchoolDetail[]; asOf: string }) {
+  // The timeline lays out its own heading, beside the buttons that step through the years.
   return (
     <ExperienceTimeline
       items={items}
-      school={school}
+      schools={schools}
       asOf={asOf}
       eyebrow={`${spellOut(items.length)} roles`}
       headline="Past roles."

@@ -24,7 +24,7 @@
       "recent": "Building · SF"
     },
     "experience": {
-      "stat": "Seven roles",
+      "stat": "Eight roles",
       "recent": "Building something new"
     },
     "travel": {
@@ -145,17 +145,20 @@
         "company": "Building something new",
         "role": "Founder",
         "dates": "April 2026 → present",
-        "spans": [{ "from": "2026-04" }],
-        "logo": "/sgu/sarahgu.jpg",
-        "blurb": "San Francisco. More to share soon.",
-        "details": "I left Citadel in April 2026 to start something new. I'm heads-down on it for now, and happy to talk about it over coffee if you reach out."
+        "spans": [{ "from": "2026-04", "label": "Apr 2026 to now" }],
+        "logo": "/sgu/logos/neo.png",
+        "blurb": "Neo Residency 2026. San Francisco.",
+        "details": "I left Citadel in April 2026 to start something new, and was part of the 2026 Neo Residency. I'm heads-down on it for now, and happy to talk about it over coffee if you reach out."
       },
       {
         "slug": "citadel-securities",
         "company": "Citadel Securities",
         "role": "Full-Stack Engineer",
         "dates": "Full-time, 2024 - April 2026 · Internship, 2023",
-        "spans": [{ "from": "2023-06", "to": "2023-08" }, { "from": "2024-09", "to": "2026-04" }],
+        "spans": [
+          { "from": "2024-09", "to": "2026-03", "label": "Sep 2024 to Apr 2026" },
+          { "from": "2023-06", "to": "2023-08", "label": "Summer 2023", "role": "Internship" }
+        ],
         "logo": "/sgu/logos/citadel.png",
         "blurb": "Market-making firm.",
         "details": "I interned here in the summer of 2023 and came back full-time in 2024, on a full-stack team. I built internal tools for trading systems until I left in April 2026."
@@ -165,7 +168,7 @@
         "company": "Phia",
         "role": "Data Engineer",
         "dates": "Part-time, 2024",
-        "spans": [{ "from": "2024-01", "to": "2024-05" }],
+        "spans": [{ "from": "2024-01", "to": "2024-05", "label": "Spring 2024, part-time" }],
         "logo": "/sgu/logos/phia.png",
         "blurb": "Pre-seed secondhand e-commerce startup led by Phoebe Gates and Sophia Kianni.",
         "details": "I built the pipeline for tracking purchases through the UTM parameters on affiliate links. It scraped data from at least five partner networks and streamed it into BigQuery on a daily cron job in GCP. I also owned the Amplitude dashboard, where I instrumented over 30 user-interaction metrics like DAU/MAU, average order value and retention."
@@ -175,7 +178,7 @@
         "company": "Vivid",
         "role": "Growth Engineer",
         "dates": "Internship, Spring 2023",
-        "spans": [{ "from": "2023-01", "to": "2023-05" }],
+        "spans": [{ "from": "2023-01", "to": "2023-05", "label": "Spring 2023" }],
         "logo": "/sgu/logos/vivid.png",
         "blurb": "Three-person pre-seed startup turning Figma designs into frontend code.",
         "details": "I ran the company's onboarding workflow, which meant building an internal tool that uses AI to link React components to their matching Figma designs. The whole UX was mine to design and ship, from the Figma prototype to the build in React, TypeScript and Tailwind. I also got to sit in on client meetings, investor updates and customer-validation calls."
@@ -185,7 +188,7 @@
         "company": "Microsoft",
         "role": "Back-End Engineer",
         "dates": "Internship, 2022",
-        "spans": [{ "from": "2022-06", "to": "2022-08" }],
+        "spans": [{ "from": "2022-06", "to": "2022-08", "label": "Summer 2022" }],
         "logo": "/sgu/logos/microsoft.png",
         "blurb": "Azure App Services monitoring team.",
         "details": "I built a new monitoring pipeline for Azure App Services that logged 30 times as many metrics as before. It pulled data from more than 2,500 cloud servers and tied together at least four Azure platforms to stream the logs into a Kusto database. Once deployed, it tracked every Azure App Service server in production."
@@ -195,7 +198,7 @@
         "company": "Meta",
         "role": "iOS Engineer",
         "dates": "Facebook University Internship, 2021",
-        "spans": [{ "from": "2021-06", "to": "2021-08" }],
+        "spans": [{ "from": "2021-06", "to": "2021-08", "label": "Summer 2021" }],
         "logo": "/sgu/logos/meta.png",
         "blurb": "Facebook University, Meta's program for early-career engineers.",
         "details": "I built an iOS app on my own for sharing and transcribing notes, written in Objective-C. It used Apple's Core ML to convert handwriting in photos to text, and it could sort notes by class, search them by caption and find friends."
@@ -205,20 +208,30 @@
         "company": "MITRE",
         "role": "AI / ML Engineer",
         "dates": "Internship, 2018 · 2019 · 2020",
-        "spans": [{ "from": "2018-06", "to": "2018-08" }, { "from": "2019-06", "to": "2019-08" }, { "from": "2020-06", "to": "2020-08" }],
+        "spans": [
+          { "from": "2020-06", "to": "2020-08", "label": "Summer 2020" },
+          { "from": "2019-06", "to": "2019-08", "label": "Summer 2019" },
+          { "from": "2018-06", "to": "2018-08", "label": "Summer 2018" }
+        ],
         "logo": "/sgu/logos/mitre.png",
         "blurb": "Federally funded R&D center.",
         "details": "My first summer, in 2018, I worked on a machine-learning pipeline for decoding brainwaves into text, designing neural nets that read denoised EEG data. In 2019 I found that BERT was vulnerable to an adversarial attack that leaks its training data, and white-box simulations across at least 15 tests exposed up to 70% of that data. My last summer I implemented at least ten detection networks for infrared images in PyTorch and TensorFlow, and the model I ended up with was 93% accurate, better than the outside client needed."
+      },
+      {
+        "slug": "chick-fil-a",
+        "company": "Chick-fil-A",
+        "role": "Summer job",
+        "dates": "Summer 2017",
+        "spans": [{ "from": "2017-06", "to": "2017-08", "label": "2017" }],
+        "blurb": "",
+        "details": "I worked at Chick-fil-A the summer of 2017."
       }
     ],
 
-    "school": {
-      "name": "Columbia",
-      "spans": [
-        { "from": "2020-09", "to": "2022-12" },
-        { "from": "2023-06", "to": "2024-05" }
-      ]
-    },
+    "schools": [
+      { "name": "Columbia University", "note": "B.S. Computer Science", "from": "2020-09", "to": "2024-05", "label": "2020 to 2024" },
+      { "name": "Thomas Jefferson High School for Science and Technology", "from": "2016-09", "to": "2020-06", "label": "2016 to 2020" }
+    ],
 
     "projects": [
       {

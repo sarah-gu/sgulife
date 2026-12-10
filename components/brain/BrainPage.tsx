@@ -570,7 +570,7 @@ function SubHoverChip({
   } else if (sub.kind === "experience") {
     const e = details.experience.find((ex) => ex.slug === sub.slug);
     if (e) {
-      thumb = e.logo;
+      thumb = e.logo ?? null;
       title = e.company;
       subtitle = `${e.role} · ${e.dates}`;
     }

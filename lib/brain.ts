@@ -258,22 +258,26 @@ export type AboutDetail = {
   links: LinkRef[];
 };
 
-/** A stretch of months, both ends included, written "YYYY-MM". With no `to` it is still going. */
-export type MonthSpan = { from: string; to?: string };
+/**
+ * One stretch of a role on the timeline: its months, both ends included, written "YYYY-MM" (with
+ * no `to` it is still going), and the words shown for when it was. `role` is for a stretch under
+ * a different title from the role's own, such as an internship before the full-time job.
+ */
+export type MonthSpan = { from: string; to?: string; label: string; role?: string };
 
 export type ExperienceItem = {
   slug: string;
   company: string;
   role: string;
   dates: string;
-  logo: string;
+  logo?: string; // a square image; the company's first letter stands in when there is none
   blurb: string;
   details: string;
-  spans: MonthSpan[]; // when the role ran, for the timeline; more than one for a role returned to
+  spans: MonthSpan[]; // when the role ran, most recent first; more than one for a role returned to
 };
 
-/** The school years, drawn behind the roles on the timeline. A break in them is a semester away. */
-export type SchoolDetail = { name: string; spans: MonthSpan[] };
+/** A school, drawn as a long bar under the roles on the timeline. */
+export type SchoolDetail = { name: string; note?: string; from: string; to: string; label: string };
 
 export type ProjectItem = {
   slug: string;
@@ -336,7 +340,7 @@ export function postDay(date: string): string {
 export type DetailContent = {
   about: AboutDetail;
   experience: ExperienceItem[];
-  school: SchoolDetail;
+  schools: SchoolDetail[];
   asOf: string; // the month the page was built, "YYYY-MM": where the timeline's "now" sits
   projects: ProjectItem[];
   travel: TravelDetail;
