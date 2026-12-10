@@ -299,7 +299,6 @@
 
     "travel": {
       "headline": "Past trips!",
-      "summary": "The most memorable was the Camino de Santiago, a 30 day solo backpacking trip I took in 2023.",
       "home": "United States of America",
       "visited": [
         { "name": "Canada", "year": 2025 },

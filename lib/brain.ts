@@ -293,7 +293,6 @@ export type TravelPhoto = {
 
 export type TravelDetail = {
   headline: string;
-  summary: string;
   home: string;
   visited: VisitedCountry[];
   photos: TravelPhoto[];

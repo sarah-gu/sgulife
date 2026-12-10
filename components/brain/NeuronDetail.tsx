@@ -132,7 +132,6 @@ export default function NeuronDetail({
                       color: rgba(156, 213, 255, 0.55); font-weight: 500; }
         .hd-pad { padding-left: 56px; padding-right: 56px; }
         .hd-h1 { font-size: 60px; }
-        .hd-summary { font-size: 17px; }
         .hd-about-stack { max-width: 580px; margin: 0 auto; padding: 24px 0 80px; display: flex; flex-direction: column; align-items: center; text-align: center; }
         .hd-about-rule { width: 36px; height: 0.5px; background: rgba(156,213,255,0.22); margin: 28px 0; }
         .hd-social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 0.5px solid rgba(156,213,255,0.16); background: rgba(156,213,255,0.04); color: rgba(220,238,255,0.78); font-size: 12px; letter-spacing: 0.2px; text-decoration: none; transition: all 0.15s ease; }
@@ -141,7 +140,6 @@ export default function NeuronDetail({
         @media (max-width: 720px) {
           .hd-pad { padding-left: 18px; padding-right: 18px; }
           .hd-h1 { font-size: 34px; letter-spacing: -0.4px; }
-          .hd-summary { font-size: 14px; }
           .hd-about-stack { padding: 16px 0 60px; }
           .hd-experience-card { padding: 12px 14px; grid-template-columns: 52px 1fr; gap: 12px; }
         }
@@ -352,15 +350,7 @@ function DetailHeader({
   );
 }
 
-function HubTitle({
-  eyebrow,
-  headline,
-  summary,
-}: {
-  eyebrow: string;
-  headline: string;
-  summary?: string;
-}) {
+function HubTitle({ eyebrow, headline }: { eyebrow: string; headline: string }) {
   return (
     <div className="hd-pad" style={{ paddingTop: 16, paddingBottom: 28 }}>
       <div className="hd-eyebrow" style={{ marginBottom: 14 }}>
@@ -381,20 +371,6 @@ function HubTitle({
       >
         {headline}
       </h1>
-      {summary && (
-        <p
-          className="hd-summary"
-          style={{
-            lineHeight: 1.55,
-            color: "rgba(220,238,255,0.7)",
-            maxWidth: 720,
-            margin: 0,
-            textWrap: "pretty",
-          }}
-        >
-          {summary}
-        </p>
-      )}
     </div>
   );
 }
@@ -557,7 +533,6 @@ function ExperienceView({ items }: { items: ExperienceItem[] }) {
       <HubTitle
         eyebrow={`${spellOut(items.length)} roles`}
         headline="Past roles."
-        summary="Full-stack at Citadel Securities, then left this April to start something new. Prev at Phia, Vivid, Microsoft, Meta, MITRE."
       />
       <div
         className="hd-pad"
@@ -727,7 +702,6 @@ function TravelView({ travel }: { travel: TravelDetail }) {
       <HubTitle
         eyebrow={`${spellOut(travel.visited.length)} countries`}
         headline={travel.headline}
-        summary={travel.summary}
       />
       <div className="hd-pad" style={{ paddingBottom: 80 }}>
         <div className="travel-stack">
