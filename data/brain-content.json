@@ -24,7 +24,7 @@
       "recent": "Building · SF"
     },
     "experience": {
-      "stat": "Eight roles",
+      "stat": "Nine roles",
       "recent": "Building something new"
     },
     "travel": {
@@ -202,6 +202,19 @@
         "logo": "/sgu/logos/meta.png",
         "blurb": "Facebook University, Meta's program for early-career engineers.",
         "details": "I independently built an iOS app in Objective-C for sharing and transcribing notes. It used Apple's Core ML to convert handwriting in photos to text and supported sorting notes by class, searching by caption and finding friends."
+      },
+      {
+        "slug": "columbia-cv-lab",
+        "company": "Columbia University Computer Vision Lab",
+        "role": "Research Assistant",
+        "dates": "Fall 2020 - mid 2022",
+        "spans": [
+          { "from": "2021-09", "to": "2022-05", "label": "Fall 2021 to spring 2022" },
+          { "from": "2020-09", "to": "2021-05", "label": "Fall 2020 to spring 2021" }
+        ],
+        "logo": "/sgu/logos/columbia.png",
+        "blurb": "Advised by Professor Carl Vondrick.",
+        "details": "I was a research assistant in the lab during the school year, from fall 2020 to mid 2022."
       },
       {
         "slug": "mitre",
