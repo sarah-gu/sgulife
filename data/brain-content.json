@@ -25,7 +25,7 @@
     },
     "experience": {
       "stat": "Nine roles",
-      "recent": "Building something new"
+      "recent": "Tradewind"
     },
     "travel": {
       "stat": "Asia loop",
@@ -141,14 +141,14 @@
 
     "experience": [
       {
-        "slug": "building-new",
-        "company": "Building something new",
-        "role": "Founder",
+        "slug": "tradewind",
+        "company": "Tradewind",
+        "role": "Cofounder",
         "dates": "April 2026 → present",
         "spans": [{ "from": "2026-04", "label": "Apr 2026 to now" }],
-        "logo": "/sgu/logos/neo.png",
-        "blurb": "Neo Residency 2026. San Francisco.",
-        "details": "I left Citadel Securities in April 2026 to start a company and was part of the 2026 Neo Residency. Reach out if you'd like to talk about it."
+        "logo": "/sgu/logos/tradewind.png",
+        "blurb": "Backed by Neo (2026 residency cohort). San Francisco.",
+        "details": "I left Citadel Securities in April 2026 to cofound Tradewind. Reach out if you'd like to talk about it."
       },
       {
         "slug": "citadel-securities",
