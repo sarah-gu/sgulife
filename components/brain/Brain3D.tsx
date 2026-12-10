@@ -108,9 +108,12 @@ export default function Brain3D({
       0.1,
       1000,
     );
+    // On a wide screen the camera sits back far enough that the brain overlaps the intro text and
+    // the nav less. On a tall one it moves back further still, so the brain fits the width.
     const cameraZForAspect = (aspect: number) => {
+      const wide = 6.3;
       const base = 5.4;
-      return aspect >= 1 ? base : base * (1 / Math.max(0.45, aspect));
+      return Math.max(wide, base / Math.max(0.45, aspect));
     };
     camera.position.set(
       0,
