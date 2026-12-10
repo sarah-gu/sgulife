@@ -550,7 +550,6 @@ function Caption({
           countries
         </span>
       </div>
-      {!compact && <div style={{ marginTop: 4 }}>and counting</div>}
     </div>
   );
 }

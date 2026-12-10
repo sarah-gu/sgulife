@@ -122,9 +122,9 @@
       "name": "Sarah Gu",
       "tagline": "software engineer and builder ☺︎",
       "paragraphs": [
-        "I'm a software engineer in San Francisco. Graduated Columbia in 2024, then worked at Citadel Securities. Left this April to start working on something new.",
-        "Earlier on: internships at Phia, Vivid, Microsoft, and Meta, and three summers at MITRE doing ML work.",
-        "Outside of that I'm usually running, doing pilates, trying a new food spot, or taking photos with my camera."
+        "I'm a software engineer in San Francisco. I graduated from Columbia in 2024 and worked at Citadel Securities until April 2026, when I left to start something new.",
+        "Before that I interned at Phia, Vivid, Microsoft and Meta, and spent three summers at MITRE doing machine learning work.",
+        "Outside of work I'm usually running, doing pilates, trying a new food spot, or taking photos with my camera."
       ],
       "contactCta": "Send me a note",
       "links": [
@@ -147,7 +147,7 @@
         "dates": "April 2026 → present",
         "logo": "/sgu/sarahgu.jpg",
         "blurb": "San Francisco. More to share soon.",
-        "details": "Left Citadel in April 2026 to start working on something new. Heads-down on it now - happy to talk about it over coffee if you reach out."
+        "details": "I left Citadel in April 2026 to start something new. I'm heads-down on it for now, and happy to talk about it over coffee if you reach out."
       },
       {
         "slug": "citadel-securities",
@@ -155,8 +155,8 @@
         "role": "Full-Stack Engineer",
         "dates": "Full-time, 2024 - April 2026 · Internship, 2023",
         "logo": "/sgu/logos/citadel.png",
-        "blurb": "One of the world's leading market-making firms.",
-        "details": "Joined full-time after interning the summer before, on a full-stack team. Spent a year shipping internal tooling for trading systems before leaving in April 2026 to build something new."
+        "blurb": "Market-making firm.",
+        "details": "I interned here in the summer of 2023 and came back full-time in 2024, on a full-stack team. I built internal tools for trading systems until I left in April 2026."
       },
       {
         "slug": "phia",
@@ -164,8 +164,8 @@
         "role": "Data Engineer",
         "dates": "Part-time, 2024",
         "logo": "/sgu/logos/phia.png",
-        "blurb": "Pre-seed-stage secondhand e-commerce startup led by Phoebe Gates & Sophia Kianni.",
-        "details": "Built out a pipeline for tracking purchases via affiliate-link UTM parameters, scraping data from 5+ partner networks and streaming into BigQuery. Set up a daily cron job on GCP. Owned the Amplitude analytics dashboard, instrumenting 30+ user-interaction metrics including DAU/MAU, AOV, and retention."
+        "blurb": "Pre-seed secondhand e-commerce startup led by Phoebe Gates and Sophia Kianni.",
+        "details": "I built the pipeline for tracking purchases through the UTM parameters on affiliate links. It scraped data from at least five partner networks and streamed it into BigQuery on a daily cron job in GCP. I also owned the Amplitude dashboard, where I instrumented over 30 user-interaction metrics like DAU/MAU, average order value and retention."
       },
       {
         "slug": "vivid",
@@ -173,8 +173,8 @@
         "role": "Growth Engineer",
         "dates": "Internship, Spring 2023",
         "logo": "/sgu/logos/vivid.png",
-        "blurb": "Pre-seed, three-person startup converting Figma designs to frontend code.",
-        "details": "Owned the company's onboarding workflow - built an AI-powered internal tool that automatically links React components to their corresponding Figma designs. Designed and shipped the entire UX, prototyping in Figma and implementing in React, TypeScript, and Tailwind. Sat in on client meetings, investor updates, and customer-validation calls."
+        "blurb": "Three-person pre-seed startup turning Figma designs into frontend code.",
+        "details": "I ran the company's onboarding workflow, which meant building an internal tool that uses AI to link React components to their matching Figma designs. The whole UX was mine to design and ship, from the Figma prototype to the build in React, TypeScript and Tailwind. I also got to sit in on client meetings, investor updates and customer-validation calls."
       },
       {
         "slug": "microsoft",
@@ -183,7 +183,7 @@
         "dates": "Internship, 2022",
         "logo": "/sgu/logos/microsoft.png",
         "blurb": "Azure App Services monitoring team.",
-        "details": "Engineered a new monitoring pipeline for Azure App Services, yielding a 30× improvement in the number of metrics logged. Synthesized data from 2,500+ cloud servers and wired together 4+ Azure platforms to cleanly stream logs into a Kusto database. Deployed to production, where it now actively tracks all Azure App Service servers on the cloud."
+        "details": "I built a new monitoring pipeline for Azure App Services that logged 30 times as many metrics as before. It pulled data from more than 2,500 cloud servers and tied together at least four Azure platforms to stream the logs into a Kusto database. Once deployed, it tracked every Azure App Service server in production."
       },
       {
         "slug": "meta",
@@ -191,8 +191,8 @@
         "role": "iOS Engineer",
         "dates": "Facebook University Internship, 2021",
         "logo": "/sgu/logos/meta.png",
-        "blurb": "Facebook University - Meta's program for early-career engineers.",
-        "details": "Independently developed a note-sharing and transcribing iOS app in Xcode and Objective-C, using Apple's Core ML API to convert handwriting in images to text. Programmed sort-by-class, search-by-caption, and find-friends functionality."
+        "blurb": "Facebook University, Meta's program for early-career engineers.",
+        "details": "I built an iOS app on my own for sharing and transcribing notes, written in Objective-C. It used Apple's Core ML to convert handwriting in photos to text, and it could sort notes by class, search them by caption and find friends."
       },
       {
         "slug": "mitre",
@@ -200,8 +200,8 @@
         "role": "AI / ML Engineer",
         "dates": "Internship, 2018 · 2019 · 2020",
         "logo": "/sgu/logos/mitre.png",
-        "blurb": "Federally-funded R&D center. Three summers on the Core Health Radar & Detection team.",
-        "details": "2020 - implemented 10+ IR-image detection networks and produced a 93%-accurate model that outperformed an external client's needs (PyTorch & TensorFlow). 2019 - discovered a vulnerability in the BERT model to an adversarial data-leaking attack; white-box simulations exposed up to 70% of training data across 15+ deep-learning tests. 2018 - engineered a machine-learning pipeline to decipher thought, designing neural-net architectures that decode brainwaves from denoised EEG data into text."
+        "blurb": "Federally funded R&D center. Three summers on the Core Health Radar & Detection team.",
+        "details": "My first summer, in 2018, I worked on a machine-learning pipeline for decoding brainwaves into text, designing neural nets that read denoised EEG data. In 2019 I found that BERT was vulnerable to an adversarial attack that leaks its training data, and white-box simulations across at least 15 tests exposed up to 70% of that data. My last summer I implemented at least ten detection networks for infrared images in PyTorch and TensorFlow, and the model I ended up with was 93% accurate, better than the outside client needed."
       }
     ],
 
@@ -218,22 +218,22 @@
         "slug": "perch",
         "name": "Perch",
         "image": "/sgu/perch.png",
-        "description": "Compare apartments by what you care about. AI parses your interests and maps distance to each.",
+        "description": "Compare apartments by how close each one is to the things you care about. You describe what matters to you, and it maps the distances.",
         "link": "https://getperch.xyz/map"
       },
       {
         "slug": "speedster",
         "name": "Speedster",
         "image": "/sgu/speedster.png",
-        "description": "Live tracker I built for my crew running the Brooklyn Half - wave-grouped pace cards, on-course status, and a course elevation chart. Next.js.",
+        "description": "A live tracker I built for my crew running the Brooklyn Half. It has pace cards grouped by wave, each runner's status on the course and a course elevation chart. Built with Next.js.",
         "link": "https://speedster-three.vercel.app/"
       },
       {
         "slug": "goji-health",
         "name": "Goji Health",
         "image": "/sgu/goji.png",
-        "award": "🏆 Winner - $15K, Columbia Venture Competition",
-        "description": "AI-powered startup predicting demand for healthcare supply-chain services. Interviewed hospital supply-chain directors nationwide to validate the problem.",
+        "award": "Won $15K at the Columbia Venture Competition",
+        "description": "A startup that predicts demand for healthcare supply-chain services, validated through interviews with hospital supply-chain directors around the country.",
         "link": "https://github.com/sarah-gu/dumpling"
       },
       {
@@ -241,14 +241,14 @@
         "name": "Senior Scramble",
         "image": "/sgu/seniorscramble.png",
         "award": "700+ active users in 1 month",
-        "description": "Built Columbia's 2024 Senior Scramble site - 700+ users and hundreds of hours logged in two weeks. React, Prisma, AWS, PostgreSQL.",
+        "description": "I built the site for Columbia's 2024 Senior Scramble. It had 700+ users and hundreds of hours logged within two weeks. React, Prisma, AWS and PostgreSQL.",
         "link": "https://senior-scramble.vercel.app/"
       },
       {
         "slug": "graze-pro",
         "name": "Graze Pro",
         "image": "/sgu/grazepro.png",
-        "award": "🏆 Winner - TreeHacks 2023 (1000+ participants)",
+        "award": "TreeHacks 2023 winner (1000+ participants)",
         "description": "Rotational-grazing prediction app built at TreeHacks. We got robbed hours before the hackathon and built the whole thing on three dorm monitors at Stanford.",
         "link": "https://graze-pro.vercel.app/"
       },
@@ -256,7 +256,7 @@
         "slug": "fortunegpt",
         "name": "FortuneGPT",
         "image": "/sgu/fortunegpt.png",
-        "description": "GPT-3-powered app that generates personalized fortunes and horoscopes.",
+        "description": "Fortunes and horoscopes written for you by GPT-3.",
         "link": "https://fortune-gpt-mu.vercel.app/"
       },
       {
@@ -270,29 +270,29 @@
         "slug": "sound-match",
         "name": "Sound Match",
         "image": "/sgu/soundmatch.png",
-        "description": "Audio-matching game that tests your ear for different frequencies and tunes. React + Tailwind.",
+        "description": "A game that tests your ear for different frequencies and tunes. React + Tailwind.",
         "link": "https://sound-match-two.vercel.app/"
       },
       {
         "slug": "coronavoice",
         "name": "CoronaVoice",
         "image": "/sgu/coronavoice.png",
-        "award": "🏆 Winner - EarthxHack 2020 (800+ participants)",
-        "description": "NLP-based COVID screening tool that analyzes changes in vocal inflection to flag potential infection.",
+        "award": "EarthxHack 2020 winner (800+ participants)",
+        "description": "A COVID screening tool that listens for changes in vocal inflection to flag a possible infection.",
         "link": "https://github.com/neeyanthkvk/mycovidtracker"
       },
       {
         "slug": "fishbowl",
         "name": "Fishbowl",
         "image": "/sgu/fishbowl.png",
-        "description": "One of my first projects - brought the party game Fishbowl online during COVID so friends could keep playing. Vanilla HTML, CSS, and JS.",
+        "description": "One of my first projects. I put the party game Fishbowl online during COVID so my friends could keep playing. Vanilla HTML, CSS and JS.",
         "link": "https://github.com/sarah-gu/fishbowl"
       },
       {
         "slug": "myaiscribe",
         "name": "myAIScribe",
         "image": "/sgu/myAIscribe.png",
-        "description": "iOS app that transcribes handwriting from photos into shareable text notes using Apple's Core ML. Xcode + Objective-C.",
+        "description": "An iOS app that turns handwriting in photos into text notes you can share, using Apple's Core ML. Xcode + Objective-C.",
         "link": "https://github.com/sarah-gu/myAIScribe"
       }
     ],
