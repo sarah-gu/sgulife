@@ -16,7 +16,7 @@
 
   "hubs": {
     "projects": {
-      "stat": "12 builds",
+      "stat": "13 builds",
       "recent": "Twin"
     },
     "about": {
@@ -213,6 +213,14 @@
         "focus": "41% 50%",
         "description": "Text an AI version of me. There are two, Claude with a long prompt and a small model fine-tuned on my iMessages, and you vote on which one sounds more like me.",
         "link": "https://twin.sgu.life"
+      },
+      {
+        "slug": "sgu-photos",
+        "name": "SGU Photos",
+        "image": "/sgu/sgu-photos.png",
+        "focus": "92% 50%",
+        "description": "My favorite shots from learning to take photos, all taken on my Fujifilm X-T50. Next.js, Postgres and Vercel Blob.",
+        "link": "https://sgu-photos.vercel.app"
       },
       {
         "slug": "perch",
