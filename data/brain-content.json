@@ -220,7 +220,7 @@
         "image": "/sgu/sgu-photos.png",
         "focus": "92% 50%",
         "description": "My favorite shots from learning to take photos, all taken on my Fujifilm X-T50. Next.js, Postgres and Vercel Blob.",
-        "link": "https://sgu-photos.vercel.app"
+        "link": "https://photos.sgu.life"
       },
       {
         "slug": "perch",
