@@ -11,6 +11,7 @@
 import Image from "next/image";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { ICE, postDay, type BlogPost } from "@/lib/brain";
+import { useHash } from "./use-hash";
 
 const TURN_SECONDS = 7;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -21,23 +22,12 @@ function subscribeMotion(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
-// Arriving from the brain is a client-side navigation: the address gets its #slug just after this
-// first renders, and no event says so. The one delayed check picks it up.
-function subscribeHash(onChange: () => void) {
-  window.addEventListener("hashchange", onChange);
-  const late = window.setTimeout(onChange, 400);
-  return () => {
-    window.removeEventListener("hashchange", onChange);
-    window.clearTimeout(late);
-  };
-}
-
 type Place = "front" | "left" | "right" | "back";
 
 export default function BlogCarousel({ posts, home }: { posts: BlogPost[]; home: string }) {
   const n = posts.length;
   const motionOk = useSyncExternalStore(subscribeMotion, () => !window.matchMedia(REDUCED_MOTION).matches, () => false);
-  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash.slice(1), () => "");
+  const hash = useHash();
   // Where the visitor or the timer last turned the ring to. It holds only for the #slug it was made
   // under, so a new #slug always brings its own post to the front.
   const [pick, setPick] = useState<{ under: string; i: number; by: "visitor" | "timer" } | null>(null);

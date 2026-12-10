@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import BlogCarousel from "./BlogCarousel";
+import ProjectShelf from "./ProjectShelf";
 import {
   ICE,
   type BlogDetail,
@@ -136,15 +137,12 @@ export default function NeuronDetail({
         .hd-about-rule { width: 36px; height: 0.5px; background: rgba(156,213,255,0.22); margin: 28px 0; }
         .hd-social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 0.5px solid rgba(156,213,255,0.16); background: rgba(156,213,255,0.04); color: rgba(220,238,255,0.78); font-size: 12px; letter-spacing: 0.2px; text-decoration: none; transition: all 0.15s ease; }
         .hd-social-pill:hover { border-color: rgba(156,213,255,0.36); background: rgba(156,213,255,0.09); color: rgba(220,238,255,0.95); }
-        .hd-projects-grid { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
-        .hd-project-card:hover { transform: translateY(-2px); border-color: rgba(156, 213, 255, 0.32); }
         .hd-experience-card { padding: 14px 22px; display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: center; }
         @media (max-width: 720px) {
           .hd-pad { padding-left: 18px; padding-right: 18px; }
           .hd-h1 { font-size: 34px; letter-spacing: -0.4px; }
           .hd-summary { font-size: 14px; }
           .hd-about-stack { padding: 16px 0 60px; }
-          .hd-projects-grid { grid-template-columns: 1fr; gap: 14px; }
           .hd-experience-card { padding: 12px 14px; grid-template-columns: 52px 1fr; gap: 12px; }
         }
       `}</style>
@@ -705,141 +703,9 @@ function ExperienceCard({ item }: { item: ExperienceItem }) {
 function ProjectsView({ items }: { items: ProjectItem[] }) {
   return (
     <>
-      <HubTitle
-        eyebrow={`${spellOut(items.length)} builds`}
-        headline="Projects for fun."
-        summary="Perch (AI apartment hunting), Brooklyn Half tracker, Senior Scramble (700+ users in two weeks), Goji Health ($15K Columbia VC). Older below."
-      />
-      <div className="hd-pad hd-projects-grid" style={{ paddingBottom: 80 }}>
-        {items.map((p) => (
-          <ProjectCard key={p.name} project={p} />
-        ))}
-      </div>
+      <HubTitle eyebrow={`${spellOut(items.length)} builds`} headline="Projects for fun." />
+      <ProjectShelf items={items} />
     </>
-  );
-}
-
-function ProjectCard({ project }: { project: ProjectItem }) {
-  const Wrapper: React.ElementType = project.link ? "a" : "div";
-  const wrapperProps = project.link
-    ? {
-        href: project.link,
-        target: "_blank",
-        rel: "noopener noreferrer",
-      }
-    : {};
-  return (
-    <Wrapper
-      {...wrapperProps}
-      className="hd-card hd-project-card"
-      data-slug={project.slug}
-      style={{
-        padding: 0,
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        textDecoration: "none",
-        color: "inherit",
-        cursor: project.link ? "pointer" : "default",
-        transition: "transform 0.25s ease, border-color 0.25s ease",
-        scrollMarginTop: 96,
-        scrollMarginBottom: 96,
-      }}
-    >
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-          aspectRatio: "16 / 9",
-          background: "rgba(0,0,0,0.3)",
-          overflow: "hidden",
-        }}
-      >
-        <Image
-          src={project.image}
-          alt={project.name}
-          fill
-          sizes="(max-width: 800px) 100vw, 50vw"
-          style={{ objectFit: "cover" }}
-        />
-        <div
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            pointerEvents: "none",
-            boxShadow:
-              "inset 0 0 0 0.5px rgba(156,213,255,0.16), inset 0 -36px 56px -28px rgba(8,14,28,0.55)",
-          }}
-        />
-        {project.award && (
-          <div
-            style={{
-              position: "absolute",
-              top: 10,
-              left: 10,
-              padding: "5px 10px",
-              borderRadius: 999,
-              background: "rgba(8, 14, 28, 0.78)",
-              backdropFilter: "blur(8px)",
-              WebkitBackdropFilter: "blur(8px)",
-              border: "0.5px solid rgba(220,200,140,0.45)",
-              color: "rgba(255, 240, 200, 0.92)",
-              fontSize: 10.5,
-              letterSpacing: 0.3,
-              fontWeight: 500,
-            }}
-          >
-            {project.award}
-          </div>
-        )}
-      </div>
-      <div
-        style={{
-          padding: 18,
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: 8,
-          }}
-        >
-          <div
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: 22,
-              fontWeight: 400,
-              color: ICE.hi,
-              letterSpacing: -0.2,
-            }}
-          >
-            {project.name}
-          </div>
-          {project.link && (
-            <span style={{ color: ICE.accent, opacity: 0.6, fontSize: 14 }}>
-              ↗
-            </span>
-          )}
-        </div>
-        <p
-          style={{
-            fontSize: 13,
-            lineHeight: 1.55,
-            color: "rgba(220,238,255,0.7)",
-            margin: 0,
-            textWrap: "pretty",
-          }}
-        >
-          {project.description}
-        </p>
-      </div>
-    </Wrapper>
   );
 }
 
