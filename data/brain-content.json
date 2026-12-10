@@ -223,6 +223,7 @@
         "role": "Summer job",
         "dates": "Summer 2017",
         "spans": [{ "from": "2017-06", "to": "2017-08", "label": "2017" }],
+        "logo": "/sgu/logos/chick-fil-a.png",
         "blurb": "",
         "details": "I worked at Chick-fil-A the summer of 2017."
       }

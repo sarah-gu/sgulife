@@ -1,14 +1,14 @@
 "use client";
 
 // The experience hub: the roles on a timeline that reads most recent first. The present is at
-// the left and the years run back to the right. Each role has a lane, newest at the top, so they
-// step down from the current one at the top left to the first at the bottom right. A role's bars
-// sit where it ran, and a role returned to has more than one. Each school is a faint band behind
-// the lanes with its name at the foot. Pointing at a lane, tapping it or tabbing to it shows that
-// role under the chart, and it stays shown. /experience#<slug>, where a role's sub-dot on the
-// brain leads, starts with that role shown.
-// On a wide screen the page's heading sits in the empty top right of the chart. On a narrow one
-// it sits above, and the chart keeps its width and scrolls sideways.
+// the left and the years run back to the right. Each role has a lane, newest at the bottom, so
+// they step up from the current one at the bottom left to the first at the top right. A role's
+// bars sit where it ran, and a role returned to has more than one. Each school is a faint band
+// behind the lanes with its name at the foot. Pointing at a lane, tapping it or tabbing to it
+// shows that role under the chart, and it stays shown. /experience#<slug>, where a role's sub-dot
+// on the brain leads, starts with that role shown.
+// The page's heading sits in the empty top left of the chart. On a narrow screen the chart keeps
+// its width and scrolls sideways, and the heading goes with it.
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -62,12 +62,14 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
   const at = (t: number) => ((now - t) / (now - axisStart)) * 100; // percent from the left, where now is
   const years = Array.from({ length: Math.floor(now) - axisStart + 1 }, (_, k) => Math.floor(now) - k);
 
-  // A school's band rises from the axis to the highest lane with a bar inside its years.
-  const bandTop = (band: (typeof bands)[number]) =>
-    Math.max(
-      0,
-      lanes.findIndex((lane) => lane.some((r) => r.start < band.end && r.end > band.start)),
-    );
+  // Lanes count down from the top, so the newest role is in the last one.
+  const rowOf = (i: number) => items.length - 1 - i;
+  // A school's band rises from the axis to the highest lane with a bar inside its years. A summer
+  // that ends the month the school starts is not inside them.
+  const bandTop = (band: (typeof bands)[number]) => {
+    const inside = lanes.map((lane) => lane.some((r) => r.start < band.end - 0.01 && r.end > band.start + 0.01));
+    return inside.includes(true) ? rowOf(inside.lastIndexOf(true)) : items.length - 1;
+  };
 
   // A role reached by its #slug is brought into view on a screen where the chart scrolls.
   useEffect(() => {
@@ -82,18 +84,20 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
     <div className="xt">
       <style>{`
         /* The lanes spread out on a taller screen, so the chart and the role under it fill the page. */
-        .xt { --xt-edge: 56px; --xt-lane: clamp(44px, 5.6vh, 60px); position: relative; padding: 16px var(--xt-edge) 40px; }
-
-        /* The heading, in the empty top right of the chart. */
-        .xt-heading { position: absolute; right: var(--xt-edge); top: 16px; z-index: 2; text-align: right; pointer-events: none; }
-        .xt-h1 { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: clamp(40px, 4.2vw, 60px); line-height: 1.04;
-          letter-spacing: -0.8px; color: ${ICE.hi}; }
+        .xt { --xt-edge: 56px; --xt-lane: clamp(44px, 5.6vh, 60px); --xt-h1: clamp(40px, 4.2vw, 60px); position: relative;
+          padding: 16px var(--xt-edge) 40px; }
 
         .xt-chart { position: relative; }
 
+        /* The heading, in the empty top left of the chart. */
+        .xt-heading { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+        .xt-h1 { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: var(--xt-h1); line-height: 1.04;
+          letter-spacing: -0.8px; white-space: nowrap; color: ${ICE.hi}; }
+
         /* A faint line where each year turns, cut away behind the heading. */
-        .xt-grid { position: absolute; inset: 0 0 ${AXIS_HEIGHT}px 0; pointer-events: none;
-          clip-path: polygon(0 0, calc(100% - 380px) 0, calc(100% - 380px) 124px, 100% 124px, 100% 100%, 0 100%); }
+        .xt-grid { --cut-w: calc(var(--xt-h1) * 4.3); --cut-h: calc(var(--xt-h1) * 1.04 + 46px); position: absolute;
+          inset: 0 0 ${AXIS_HEIGHT}px 0; pointer-events: none;
+          clip-path: polygon(var(--cut-w) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut-h), var(--cut-w) var(--cut-h)); }
         .xt-grid i { position: absolute; top: 0; bottom: 0; border-left: 0.5px solid rgba(156,213,255,0.09); }
 
         .xt-lane { position: absolute; left: 0; right: 0; height: var(--xt-lane); }
@@ -147,17 +151,15 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
           color: ${ICE.accent}; opacity: 0.75; }
         .xt-text { margin: 5px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.65; color: rgba(220,238,255,0.8); text-wrap: pretty; }
 
-        /* Narrow screens: the heading sits above, and the chart keeps its width and scrolls sideways. */
+        /* Narrow screens: the chart keeps its width and scrolls sideways. */
         @media (max-width: 999px) {
           .xt { --xt-edge: 18px; --xt-lane: 44px; padding-top: 10px; }
-          .xt-heading { position: static; margin-bottom: 22px; text-align: left; }
           .xt-scroll { margin: 0 calc(var(--xt-edge) * -1); padding: 0 var(--xt-edge); overflow-x: auto; overflow-y: hidden;
             overscroll-behavior-x: contain; scrollbar-width: none;
             -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
             mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
           .xt-scroll::-webkit-scrollbar { display: none; }
           .xt-chart { width: 1100px; }
-          .xt-grid { clip-path: none; }
           .xt-detail { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 22px; }
           .xt-name { font-size: 26px; }
         }
@@ -166,16 +168,16 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         }
       `}</style>
 
-      <div className="xt-heading">
-        <div className="hd-eyebrow">{eyebrow}</div>
-        <h1 className="xt-h1">{headline}</h1>
-      </div>
-
       <div className="xt-scroll" ref={scroller}>
         <div
           className="xt-chart"
           style={{ height: `calc(var(--xt-lane) * ${items.length} + ${SCHOOL_ROW + AXIS_HEIGHT}px)` }}
         >
+          <div className="xt-heading">
+            <div className="hd-eyebrow">{eyebrow}</div>
+            <h1 className="xt-h1">{headline}</h1>
+          </div>
+
           <div className="xt-grid" aria-hidden="true">
             {years.map((year) => (
               <i key={year} style={{ left: `${at(year)}%` }} />
@@ -207,7 +209,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
                 className="xt-lane"
                 data-lane={i}
                 data-on={i === active}
-                style={{ top: `calc(var(--xt-lane) * ${i})` }}
+                style={{ top: `calc(var(--xt-lane) * ${rowOf(i)})` }}
               >
                 <button
                   type="button"
