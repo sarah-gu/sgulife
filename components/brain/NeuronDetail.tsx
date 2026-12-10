@@ -519,7 +519,7 @@ function AboutView({ about }: { about: AboutDetail }) {
 
 // ── Experience ──────────────────────────────────────────────────────────
 function ExperienceView({ items, schools, asOf }: { items: ExperienceItem[]; schools: SchoolDetail[]; asOf: string }) {
-  // The timeline lays out its own heading, beside the buttons that step through the years.
+  // The timeline lays out its own heading, in the empty corner of the chart.
   return (
     <ExperienceTimeline
       items={items}
