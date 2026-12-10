@@ -161,7 +161,7 @@
         ],
         "logo": "/sgu/logos/citadel.png",
         "blurb": "Market-making firm.",
-        "details": "Interned on the options desk in summer 2023, then returned full-time on the credit market-making team, owning trading GUIs for corporate bond market making. Deployed the firm's first business-facing AI use case, a bond search that cut workflow execution time by ~50%."
+        "details": "Options desk intern in summer 2023, then full-time on the credit market-making team. Architected execution and messaging workflows for the launch of a new Portfolio Trades business line, built connectivity to new trading venues that doubled inbound electronic trade flow, and deployed the firm's first business-facing AI use case."
       },
       {
         "slug": "phia",
