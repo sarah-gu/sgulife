@@ -366,20 +366,21 @@ export default function BrainPage({
                   ))}
                 </div>
               )}
-              <div
-                style={{
-                  fontSize: isMobile ? 9 : 10,
-                  letterSpacing: 2.4,
-                  textTransform: "uppercase",
-                  color: ICE.low,
-                  marginTop: isMobile ? 10 : 14,
-                  fontWeight: 400,
-                }}
-              >
-                {isMobile
-                  ? "tap a glowing region"
-                  : "click a glowing region to explore"}
-              </div>
+              {/* A phone has no caption under the brain, so the hint sits here. */}
+              {isMobile && (
+                <div
+                  style={{
+                    fontSize: 9,
+                    letterSpacing: 2.4,
+                    textTransform: "uppercase",
+                    color: ICE.low,
+                    marginTop: 10,
+                    fontWeight: 400,
+                  }}
+                >
+                  tap a glowing region
+                </div>
+              )}
           </div>
 
           {hover === null && !isMobile && (
