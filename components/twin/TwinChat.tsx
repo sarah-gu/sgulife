@@ -11,6 +11,12 @@ type Reply = { reaction: Tapback | null; texts: string[] };
 /** Which model answers. "finetune" is the second twin in the A/B game; see TwinSwitch.tsx. */
 export type TwinVariant = "sonnet" | "finetune";
 
+// What she texts first: "hi", then one of the sets in lib/twin/openers.ts. Picked once per page load
+// and shared by every chat on the page, so the two twins in the A/B game open with the same texts and
+// the only difference between them is how they answer.
+let pageOpener: string[] | null = null;
+const openerForThisPage = () => (pageOpener ??= ["hi", ...OPENERS[Math.floor(Math.random() * OPENERS.length)]]);
+
 const AVATAR = "/sgu/sarahgu.jpg";
 const BURST_WAIT_MS = 1100; // wait this long after the visitor's last text before replying
 
@@ -115,7 +121,7 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
     (async () => {
       try {
         setStarted(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
-        const opener = ["hi", ...OPENERS[Math.floor(Math.random() * OPENERS.length)]];
+        const opener = openerForThisPage();
         await sleep(700, ctl.signal);
         for (let i = 0; i < opener.length; i++) {
           const text = opener[i];
