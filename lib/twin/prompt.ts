@@ -90,6 +90,18 @@ export function twinSystemPrompt(): string {
   return cached;
 }
 
+// The fine-tuned twin (the second model in app/api/twin/route.ts) was trained on one system line and
+// nothing else. It gets the public facts and two sentences of grounding after that line, so it has
+// something true to say about her life. It gets no rules about plans and none about being a twin: it
+// answers the way Sarah would, and "down" is the right reply to an invitation (Sarah, 2026-12-11).
+const FINETUNE_GROUNDING = `The person texting found you through your website, sgu.life. They could be a friend or someone you've never met, and nothing was said between you before this chat.
+For anything about your life that isn't in the list above, keep it vague or ask them something back. Don't make up a specific detail.`;
+
+/** The fine-tuned twin's system prompt: the line it was trained on, then the public facts and the grounding note. */
+export function twinFinetuneSystem(month: string): string {
+  return [`You are Sarah, texting Maya (a friend) one on one. It is ${month}.`, FACTS, PERSONAL, FINETUNE_GROUNDING].join("\n\n");
+}
+
 export type TwinTurn = { from: "visitor" | "sarah"; text: string };
 
 /** The conversation as one transcript, in the same shape the prompt was evaluated with. */

@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import Anthropic from "@anthropic-ai/sdk";
 import { after } from "next/server";
 import { flushExchanges, recordExchange, recordVote } from "@/lib/twin/observe";
-import { twinSystemPrompt, twinUserMessage, type TwinTurn } from "@/lib/twin/prompt";
+import { twinFinetuneSystem, twinSystemPrompt, twinUserMessage, type TwinTurn } from "@/lib/twin/prompt";
 
 export const runtime = "nodejs";
 export const maxDuration = 30; // seconds; a stuck upstream call can't hold a function open longer
@@ -156,8 +156,9 @@ async function viaFinetune(turns: TwinTurn[]): Promise<string> {
   const deadline = AbortSignal.timeout(24_000);
   const began = Date.now();
   for (let attempt = 0; attempt < 3 && (attempt === 0 || Date.now() - began < 12_000); attempt++) {
-    // Tinker's OpenAI-compatible endpoint applies the model's own chat format, so this is the same
-    // prompt the model was trained on: one system line, then the conversation.
+    // Tinker's OpenAI-compatible endpoint applies the model's own chat format. The system message opens
+    // with the one line the model was trained on, then adds the public facts and a grounding note
+    // (twinFinetuneSystem in lib/twin/prompt.ts), then the conversation follows.
     const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Los_Angeles" });
     const res = await fetch(TINKER_URL, {
       method: "POST",
@@ -166,7 +167,7 @@ async function viaFinetune(turns: TwinTurn[]): Promise<string> {
         model: FINETUNE_MODEL,
         temperature: 0.8,
         max_tokens: 200,
-        messages: [{ role: "system", content: `You are Sarah, texting Maya (a friend) one on one. It is ${month}.` }, ...history],
+        messages: [{ role: "system", content: twinFinetuneSystem(month) }, ...history],
       }),
       signal: deadline,
     });
