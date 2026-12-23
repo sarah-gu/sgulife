@@ -313,6 +313,7 @@
   .reset { position: absolute; right: 2%; top: 5px; padding: 6px 0 6px 8px; }
   .dropdown select { padding-inline: 10px 24px; }
   .dropdown::after { right: 12px; }
+  .ribbon { width: .18em; height: .32em; }
   .row:first-child { height: 5.85em; }
   .row { height: 6.65em; }
   .caption { top: calc(100% + 20px); font-size: 12px; }

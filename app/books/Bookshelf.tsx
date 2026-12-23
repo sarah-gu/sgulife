@@ -21,22 +21,18 @@ const filters = [
 const defaults = { status: "all", genre: "", query: "" };
 const genres = [...new Set(books.flatMap(book => book.genres))].sort();
 
-// One unit is the width of a typical 400-page book. Allow for the boards
-// and keep even slim paperbacks wide enough to select.
-function thickness(book: Book) {
-  return (book.pages + 160) / 560;
-}
-
-function arrange(selection: Book[], capacity: number) {
-  const rows: { book: Book; center: number }[][] = [];
+function arrange(selection: Book[], capacity: number, compact: boolean) {
+  const rows: { book: Book; center: number; thickness: number }[][] = [];
   let remaining = 0;
   for (const book of selection) {
-    if (remaining < thickness(book)) {
+    // Compress the range on phones so even slim books stay easy to tap.
+    const thickness = compact ? (book.pages + 480) / 1200 : (book.pages + 160) / 560;
+    if (remaining < thickness) {
       rows.push([]);
       remaining = capacity;
     }
-    rows[rows.length - 1].push({ book, center: capacity - remaining + thickness(book) / 2 });
-    remaining -= thickness(book);
+    rows[rows.length - 1].push({ book, center: capacity - remaining + thickness / 2, thickness });
+    remaining -= thickness;
   }
   return rows;
 }
@@ -96,12 +92,16 @@ export default function Bookshelf() {
   const [active, setActive] = useState<Book | null>(null);
 
   const shelves = useRef<HTMLDivElement>(null);
-  const [capacity, setCapacity] = useState(16);
+  const [{ capacity, compact }, setLayout] = useState({ capacity: 16, compact: false });
 
   // The sidebar moves above the books on narrow screens.
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
-      setCapacity(Math.max(5, Math.round(entry.contentRect.width / 66)));
+      const compact = window.matchMedia("(max-width: 900px)").matches;
+      const width = entry.contentRect.width;
+      if (!width) return;
+      // Fractional capacity keeps mobile spines the same size across phone widths.
+      setLayout({ compact, capacity: compact ? width / 54 : Math.round(width / 66) });
     });
     observer.observe(shelves.current!);
     return () => observer.disconnect();
@@ -187,9 +187,9 @@ export default function Bookshelf() {
           {filtered && <button className={styles.reset} onClick={reset}>clear filters</button>}
         </aside>
         <div ref={shelves} className={styles.shelves} style={{ "--capacity": capacity } as CSSProperties}>
-          {arrange(selection, capacity).map((row, r) => (
+          {arrange(selection, capacity, compact).map((row, r) => (
             <div className={styles.row} key={r}>
-              {row.map(({ book, center }) => {
+              {row.map(({ book, center, thickness }) => {
                 const i = books.indexOf(book);
                 const pulled = active === book;
                 const statusLabel = filters.find(([id]) => id === book.status)?.[1];
@@ -199,7 +199,7 @@ export default function Bookshelf() {
                     aria-label={book.title + " by " + book.author + ", " + statusLabel}
                     aria-pressed={pulled}
                     style={{
-                      "--thickness": thickness(book),
+                      "--thickness": thickness,
                       "--center-units": center,
                       "--aspect": book.cover === "pillsbury-best-of-the-bake-off-desserts" ? .89 : .66,
                       "--height": 4.1 + ((i * 23 + book.pages) % 8) / 10,
