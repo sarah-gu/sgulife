@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ICE, type NowContent } from "@/lib/brain";
 
@@ -43,7 +44,7 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
         top: isMobile ? 44 : 60,
         left: isMobile ? 18 : 36,
         zIndex: 6,
-        width: isMobile ? "min(280px, calc(100vw - 36px))" : 300,
+        width: "min(300px, calc(100vw - 36px))",
         padding: "12px 14px",
         background: "rgba(12, 20, 36, 0.65)",
         backdropFilter: "blur(20px) saturate(140%)",
@@ -70,12 +71,20 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
           margin: "10px 0",
         }}
       />
-      <Row
-        glyph="✦"
-        title={now.reading.title}
-        sub={now.reading.author}
-        tag={now.reading.tag}
-      />
+      <Link
+        href="/books"
+        className="group -m-1.5 flex items-center justify-between gap-2 rounded-lg p-1.5 transition-colors hover:bg-sky-200/5 focus-visible:outline-sky-200"
+      >
+        <Row
+          glyph="✦"
+          title={now.reading?.title.toLowerCase() ?? "my bookshelf"}
+          sub={now.reading?.author.toLowerCase() ?? "books I’ve read"}
+          tag={now.reading ? "reading" : undefined}
+        />
+        <span className="shrink-0 text-xs text-sky-200 group-hover:underline">
+          {now.reading && "bookshelf "}<span aria-hidden="true">→</span>
+        </span>
+      </Link>
     </div>
   );
 }
@@ -129,7 +138,8 @@ function Row({
           style={{
             display: "flex",
             alignItems: "baseline",
-            gap: 8,
+            flexWrap: "wrap",
+            gap: "2px 8px",
             marginTop: 3,
             fontSize: 11,
             color: ICE.mid,

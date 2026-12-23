@@ -15,6 +15,7 @@ import {
 import { closeSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 import content from "@/data/brain-content.json";
+import books from "@/data/books.json";
 import blogPosts from "@/data/blog-posts.json";
 
 // The blog hub is built from the synced Substack posts (data/blog-posts.json, written by
@@ -24,7 +25,7 @@ type RawContent = {
   hubs: Record<WrittenHubId, { stat: string; recent: string }>;
   neurons: Record<WrittenHubId, NeuronContent>;
   details: Omit<DetailContent, "blog" | "asOf"> & { blog: Pick<BlogDetail, "headline"> };
-  now: NowContent;
+  now: Pick<NowContent, "music">;
 };
 
 function buildSubDots(details: DetailContent): SubDot[] {
@@ -110,6 +111,7 @@ function pngAspect(image: string): number | undefined {
 export function loadBrainData(): BrainData {
   const c = content as unknown as RawContent;
 
+  const reading = books.find((book) => book.status === "reading");
   const posts = blogPosts.posts as BlogPost[];
   const postCount = `${posts.length} ${posts.length === 1 ? "post" : "posts"}`;
   const details: DetailContent = {
@@ -145,6 +147,9 @@ export function loadBrainData(): BrainData {
     neurons,
     details,
     subDots: buildSubDots(details),
-    now: c.now,
+    now: {
+      music: c.now.music,
+      reading: reading && { title: reading.title, author: reading.author },
+    },
   };
 }

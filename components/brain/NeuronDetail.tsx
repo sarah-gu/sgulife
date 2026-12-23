@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect } from "react";
 import { DetailLayout, HubTitle } from "./DetailLayout";
 import BlogCarousel from "./BlogCarousel";
@@ -264,21 +265,34 @@ function AboutView({ about }: { about: AboutDetail }) {
 
           <div className="hd-about-rule" />
 
-          <div style={{ width: "100%", textAlign: "left" }}>
+          <div
+            style={{
+              width: "100%",
+              textAlign: "left",
+              fontSize: 16,
+              lineHeight: 1.7,
+              color: "rgba(220,238,255,0.82)",
+              textWrap: "pretty",
+            }}
+          >
             {about.paragraphs.map((p, i) => (
-              <p
-                key={i}
-                style={{
-                  fontSize: 16,
-                  lineHeight: 1.7,
-                  color: "rgba(220,238,255,0.82)",
-                  margin: i === about.paragraphs.length - 1 ? 0 : "0 0 18px",
-                  textWrap: "pretty",
-                }}
-              >
-                {p}
-              </p>
+              <p key={i} style={{ marginBottom: 18 }}>{p}</p>
             ))}
+            <section className="pt-1">
+              <h2 className="hd-eyebrow mb-2">What I’m into</h2>
+              <p>{about.interests}</p>
+              <Link
+                href="/books"
+                className="group mt-2 inline-flex items-center gap-2 py-1 text-sm focus-visible:outline-sky-200"
+                style={{ color: ICE.accent }}
+              >
+                <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
+                  <path d="M2 3h3v14H2zM7 5h3v12H7zM12 4l3-1 4 13-3 1z" />
+                </svg>
+                <span className="group-hover:underline">my bookshelf</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </section>
           </div>
 
           <div className="hd-about-rule" />

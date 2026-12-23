@@ -254,6 +254,7 @@ export type AboutDetail = {
   name: string;
   tagline: string;
   paragraphs: string[];
+  interests: string;
   contactCta: string;
   links: LinkRef[];
 };
@@ -349,8 +350,8 @@ export type DetailContent = {
 
 // ── "Now" readout (header easter egg) ───────────────────────────────────
 export type NowMusic = { title: string; artist: string; tag?: string };
-export type NowReading = { title: string; author: string; tag?: string };
-export type NowContent = { music: NowMusic; reading: NowReading };
+export type NowReading = { title: string; author: string };
+export type NowContent = { music: NowMusic; reading?: NowReading };
 
 // ── The full payload ────────────────────────────────────────────────────
 export type BrainData = {

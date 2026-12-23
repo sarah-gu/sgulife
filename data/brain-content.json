@@ -6,11 +6,6 @@
       "title": "out of nowhere",
       "artist": "gracie abrams",
       "tag": "on repeat"
-    },
-    "reading": {
-      "title": "american hagwon",
-      "author": "min jin lee",
-      "tag": "reading"
     }
   },
 
@@ -123,9 +118,9 @@
       "tagline": "software engineer and builder ☺︎",
       "paragraphs": [
         "I'm a software engineer in San Francisco. I graduated from Columbia in 2024 and worked at Citadel Securities until April 2026, when I left to start something new.",
-        "Before that I interned at Phia, Vivid, Microsoft and Meta, and spent three summers at MITRE doing machine learning work.",
-        "Outside of work I'm usually running, doing pilates, trying a new food spot, or taking photos with my camera."
+        "Before that I interned at Phia, Vivid, Microsoft and Meta, and spent three summers at MITRE doing machine learning work."
       ],
+      "interests": "Outside of work I'm usually running, doing pilates, trying a new food spot, or taking photos with my camera.",
       "contactCta": "Send me a note",
       "links": [
         {
