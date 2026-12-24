@@ -47,7 +47,7 @@
 
 /* Keep the additive WebGL scene intact. Only its canvas becomes blue ink. */
 [data-theme="light"] .brain-particles {
-  filter: brightness(0) invert(27%) sepia(60%) saturate(1350%) hue-rotate(175deg);
+  filter: brightness(0) invert(22%) sepia(60%) saturate(1350%) hue-rotate(175deg);
 }
 
 /* Soften particles behind the introduction and logo row on short screens. */

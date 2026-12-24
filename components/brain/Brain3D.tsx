@@ -744,6 +744,8 @@ export default function Brain3D({
         }
       }
 
+      // Give the cloud more weight on white without enlarging the glowing hubs.
+      mat.size = POINT_SIZE * (document.documentElement.dataset.theme === "light" ? 1.45 : 1);
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
     };

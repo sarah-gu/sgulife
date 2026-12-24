@@ -405,6 +405,7 @@ export default function BrainPage({
                 display: "flex",
                 alignItems: "center",
                 gap: 12,
+                textShadow: "var(--label-shadow)",
                 animation: "caption-fade 0.6s ease",
               }}
             >
