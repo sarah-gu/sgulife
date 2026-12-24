@@ -30,10 +30,10 @@ const YEAR_PALETTE: Record<
 
 const YEAR_ORDER = ["<2021", "2022", "2023", "2024", "2025", "2026"] as const;
 
-const HOME_FILL = "rgba(220, 240, 255, 0.92)";
-const HOME_STROKE = "#ffffff";
-const UNVISITED_FILL = "rgba(64, 86, 124, 0.28)";
-const UNVISITED_STROKE = "rgba(140, 180, 230, 0.18)";
+const HOME_FILL = "rgba(var(--text-rgb),0.92)";
+const HOME_STROKE = "var(--heading)";
+const UNVISITED_FILL = "light-dark(#d5e2f0, rgba(64, 86, 124, 0.28))";
+const UNVISITED_STROKE = "light-dark(#f7fbff, rgba(140, 180, 230, 0.18))";
 
 // City-states / micro-territories too small to render as paths at 110m
 // resolution. Coordinates are pre-projected via the same geoNaturalEarth1
@@ -100,10 +100,10 @@ export default function TravelMap({ home, visited }: Props) {
           borderRadius: 16,
           overflow: "hidden",
           background:
-            "radial-gradient(ellipse at 50% 35%, rgba(20,32,58,0.85) 0%, rgba(8,12,24,0.92) 65%, rgba(4,7,14,0.96) 100%)",
+            "radial-gradient(ellipse at 50% 35%, light-dark(#fff, rgba(20,32,58,0.85)) 0%, light-dark(#edf5fc, rgba(8,12,24,0.92)) 65%, light-dark(#e4eef9, rgba(4,7,14,0.96)) 100%)",
           border: `0.5px solid ${ICE.hairline}`,
           boxShadow:
-            "0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(220,238,255,0.05)",
+            "0 30px 80px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
         }}
       >
         <MapBackdrop />
@@ -129,8 +129,8 @@ export default function TravelMap({ home, visited }: Props) {
               height="6"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="rgba(220,240,255,0.18)" />
-              <rect width="3" height="6" fill="rgba(220,240,255,0.55)" />
+              <rect width="6" height="6" fill="rgba(var(--text-rgb),0.18)" />
+              <rect width="3" height="6" fill="rgba(var(--text-rgb),0.55)" />
             </pattern>
             <filter
               id="visited-glow"
@@ -279,11 +279,11 @@ function Legend({
         style={{
           marginTop: 8,
           padding: "8px 10px",
-          background: "rgba(8, 14, 28, 0.78)",
+          background: "rgba(var(--panel-rgb),0.78)",
           border: `0.5px solid ${ICE.hairline}`,
           borderRadius: 10,
           fontSize: 10,
-          color: "rgba(220,238,255,0.78)",
+          color: "var(--body)",
           letterSpacing: 0.2,
           display: "flex",
           flexWrap: "wrap",
@@ -296,7 +296,7 @@ function Legend({
             fontSize: 9.5,
             letterSpacing: 1.4,
             textTransform: "uppercase",
-            color: "rgba(156, 213, 255, 0.55)",
+            color: "var(--muted)",
           }}
         >
           when
@@ -325,7 +325,7 @@ function Legend({
                 {count ? (
                   <span
                     style={{
-                      color: "rgba(220,238,255,0.4)",
+                      color: "var(--muted)",
                       marginLeft: 3,
                       fontVariantNumeric: "tabular-nums",
                     }}
@@ -344,9 +344,9 @@ function Legend({
               width: 10,
               height: 10,
               borderRadius: 2,
-              border: "0.5px solid rgba(220,240,255,0.6)",
+              border: "0.5px solid rgba(var(--text-rgb),0.6)",
               backgroundImage:
-                "repeating-linear-gradient(45deg, rgba(220,240,255,0.55) 0 1.5px, rgba(220,240,255,0.18) 1.5px 4px)",
+                "repeating-linear-gradient(45deg, rgba(var(--text-rgb),0.55) 0 1.5px, rgba(var(--text-rgb),0.18) 1.5px 4px)",
               flexShrink: 0,
             }}
           />
@@ -366,13 +366,13 @@ function Legend({
         flexDirection: "column",
         gap: 8,
         padding: "12px 14px",
-        background: "rgba(8, 14, 28, 0.78)",
+        background: "rgba(var(--panel-rgb),0.78)",
         backdropFilter: "blur(14px) saturate(140%)",
         WebkitBackdropFilter: "blur(14px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
         borderRadius: 10,
         fontSize: 11,
-        color: "rgba(220,238,255,0.78)",
+        color: "var(--body)",
         letterSpacing: 0.2,
       }}
     >
@@ -381,7 +381,7 @@ function Legend({
           fontSize: 9.5,
           letterSpacing: 1.4,
           textTransform: "uppercase",
-          color: "rgba(156, 213, 255, 0.55)",
+          color: "var(--muted)",
           marginBottom: 2,
         }}
       >
@@ -410,7 +410,7 @@ function Legend({
             <span style={{ flex: 1 }}>{p.label}</span>
             <span
               style={{
-                color: "rgba(220,238,255,0.4)",
+                color: "var(--muted)",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -423,7 +423,7 @@ function Legend({
         style={{
           marginTop: 4,
           paddingTop: 8,
-          borderTop: "0.5px solid rgba(156,213,255,0.14)",
+          borderTop: "0.5px solid rgba(var(--accent-rgb),0.14)",
           display: "flex",
           alignItems: "center",
           gap: 8,
@@ -435,9 +435,9 @@ function Legend({
             width: 12,
             height: 12,
             borderRadius: 3,
-            border: "0.5px solid rgba(220,240,255,0.6)",
+            border: "0.5px solid rgba(var(--text-rgb),0.6)",
             backgroundImage:
-              "repeating-linear-gradient(45deg, rgba(220,240,255,0.55) 0 1.5px, rgba(220,240,255,0.18) 1.5px 4px)",
+              "repeating-linear-gradient(45deg, rgba(var(--text-rgb),0.55) 0 1.5px, rgba(var(--text-rgb),0.18) 1.5px 4px)",
             flexShrink: 0,
           }}
         />
@@ -469,7 +469,7 @@ function Tooltip({
         zIndex: 3,
         pointerEvents: "none",
         padding: "8px 12px",
-        background: "rgba(8, 14, 28, 0.92)",
+        background: "rgba(var(--panel-rgb),0.92)",
         backdropFilter: "blur(14px) saturate(140%)",
         WebkitBackdropFilter: "blur(14px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
@@ -478,7 +478,7 @@ function Tooltip({
         color: ICE.hi,
         letterSpacing: 0.2,
         whiteSpace: "nowrap",
-        boxShadow: "0 12px 28px rgba(0,0,0,0.5)",
+        boxShadow: "0 12px 28px var(--shadow)",
       }}
     >
       <div
@@ -496,7 +496,7 @@ function Tooltip({
           fontSize: 10,
           letterSpacing: 1.2,
           textTransform: "uppercase",
-          color: "rgba(156, 213, 255, 0.65)",
+          color: "rgba(var(--accent-rgb),0.65)",
           marginTop: 2,
         }}
       >
@@ -528,7 +528,7 @@ function Caption({
         fontSize: compact ? 9 : 10,
         letterSpacing: 1.4,
         textTransform: "uppercase",
-        color: "rgba(156, 213, 255, 0.55)",
+        color: "var(--muted)",
       }}
     >
       <div
@@ -544,7 +544,7 @@ function Caption({
         <span
           style={{
             fontSize: compact ? 10 : 12,
-            color: "rgba(220,238,255,0.55)",
+            color: "var(--muted)",
           }}
         >
           countries
@@ -564,7 +564,7 @@ function MapBackdrop() {
         inset: 0,
         zIndex: 0,
         backgroundImage:
-          "radial-gradient(circle at 20% 30%, rgba(156,213,255,0.06) 0, transparent 40%), radial-gradient(circle at 80% 70%, rgba(156,213,255,0.05) 0, transparent 45%)",
+          "radial-gradient(circle at 20% 30%, rgba(var(--accent-rgb),0.06) 0, transparent 40%), radial-gradient(circle at 80% 70%, rgba(var(--accent-rgb),0.05) 0, transparent 45%)",
       }}
     />
   );

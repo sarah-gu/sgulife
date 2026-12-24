@@ -46,13 +46,13 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
         zIndex: 6,
         width: "min(300px, calc(100vw - 36px))",
         padding: "12px 14px",
-        background: "rgba(12, 20, 36, 0.65)",
+        background: "rgba(var(--glass-rgb),0.65)",
         backdropFilter: "blur(20px) saturate(140%)",
         WebkitBackdropFilter: "blur(20px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
         borderRadius: 12,
         boxShadow:
-          "0 12px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(220,238,255,0.05)",
+          "0 12px 32px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
         animation: "now-in 0.22s ease",
         fontFamily: "var(--font-sans)",
       }}
@@ -73,7 +73,7 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
       />
       <Link
         href="/books"
-        className="group -m-1.5 flex items-center justify-between gap-2 rounded-lg p-1.5 transition-colors hover:bg-sky-200/5 focus-visible:outline-sky-200"
+        className="group -m-1.5 flex items-center justify-between gap-2 rounded-lg p-1.5 transition-colors hover:bg-(--accent)/5 focus-visible:outline-(--accent)"
       >
         <Row
           glyph="✦"
@@ -81,7 +81,7 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
           sub={now.reading?.author.toLowerCase() ?? "books I’ve read"}
           tag={now.reading ? "reading" : undefined}
         />
-        <span className="shrink-0 text-xs text-sky-200 group-hover:underline">
+        <span className="shrink-0 text-xs text-(--accent) group-hover:underline">
           {now.reading && "bookshelf "}<span aria-hidden="true">→</span>
         </span>
       </Link>

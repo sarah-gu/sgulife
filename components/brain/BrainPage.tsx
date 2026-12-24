@@ -12,6 +12,7 @@ import {
   type HubId,
   type SubDot,
 } from "@/lib/brain";
+import ThemeToggle from "@/components/ThemeToggle";
 import NeuronDetail from "./NeuronDetail";
 import NowReadout from "./NowReadout";
 import { useIsMobile } from "./use-mobile";
@@ -111,7 +112,7 @@ export default function BrainPage({
         position: "absolute",
         inset: 0,
         overflow: "hidden",
-        background: `radial-gradient(ellipse at 50% 45%, #0d1830 0%, ${ICE.bg1} 65%, #02040a 100%)`,
+        background: `radial-gradient(ellipse at 50% 45%, var(--center) 0%, ${ICE.bg1} 65%, var(--edge) 100%)`,
         color: ICE.mid,
         fontFamily: "var(--font-sans)",
       }}
@@ -124,7 +125,7 @@ export default function BrainPage({
               inset: 0,
               pointerEvents: "none",
               background:
-                "radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.75) 100%)",
+                "radial-gradient(ellipse at center, transparent 35%, var(--vignette) 100%)",
               zIndex: 2,
             }}
           />
@@ -211,7 +212,10 @@ export default function BrainPage({
               color: ICE.low,
             }}
           >
-            <div>{today || "\u00a0"}</div>
+            <div className="date-row">
+              <ThemeToggle />
+              {today || "\u00a0"}
+            </div>
             <div
               style={{
                 marginTop: 6,
@@ -238,7 +242,7 @@ export default function BrainPage({
                     style={{
                       color: "inherit",
                       textDecoration: "none",
-                      opacity: 0.7,
+                      opacity: "var(--link-opacity)",
                       letterSpacing: 1.4,
                     }}
                   >
@@ -290,9 +294,9 @@ export default function BrainPage({
                     height: isMobile ? 38 : 52,
                     borderRadius: "50%",
                     objectFit: "cover",
-                    border: "0.5px solid rgba(156, 213, 255, 0.3)",
+                    border: "0.5px solid rgba(var(--accent-rgb),0.3)",
                     boxShadow:
-                      "0 0 24px rgba(156, 213, 255, 0.2), inset 0 0 0 1px rgba(220, 238, 255, 0.08)",
+                      "0 0 24px rgba(var(--accent-rgb),0.2), inset 0 0 0 1px rgba(220, 238, 255, 0.08)",
                     flexShrink: 0,
                   }}
                 />
@@ -348,7 +352,7 @@ export default function BrainPage({
                           height: logo.h,
                           width: "auto",
                           objectFit: "contain",
-                          filter: "brightness(0) invert(1)",
+                          filter: "var(--logo-filter)",
                         }}
                       />
                       {i < arr.length - 1 && (
@@ -481,7 +485,7 @@ function HoverChip({ hub, compact = false }: { hub: Hub; compact?: boolean }) {
         zIndex: 4,
         pointerEvents: "none",
         padding: compact ? "8px 14px" : "10px 18px",
-        background: "rgba(12, 20, 36, 0.65)",
+        background: "rgba(var(--glass-rgb),0.65)",
         backdropFilter: "blur(20px) saturate(140%)",
         WebkitBackdropFilter: "blur(20px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
@@ -612,7 +616,7 @@ function SubHoverChip({
         zIndex: 6,
         pointerEvents: "none",
         padding: "10px 14px 10px 12px",
-        background: "rgba(12, 20, 36, 0.78)",
+        background: "rgba(var(--glass-rgb),0.78)",
         backdropFilter: "blur(20px) saturate(140%)",
         WebkitBackdropFilter: "blur(20px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
@@ -622,7 +626,7 @@ function SubHoverChip({
         gap: 12,
         maxWidth: 320,
         boxShadow:
-          "0 12px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(220,238,255,0.05)",
+          "0 12px 32px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
         animation: "sub-chip-in 0.18s ease",
       }}
     >
@@ -635,7 +639,7 @@ function SubHoverChip({
             flex: "0 0 36px",
             borderRadius: 8,
             overflow: "hidden",
-            border: "0.5px solid rgba(156,213,255,0.18)",
+            border: "0.5px solid rgba(var(--accent-rgb),0.18)",
             background: "rgba(0,0,0,0.3)",
           }}
         >
@@ -709,13 +713,13 @@ function HubNav({
         alignItems: "stretch",
         gap: compact ? 4 : 6,
         padding: compact ? "5px 6px" : "8px 10px",
-        background: "rgba(12, 20, 36, 0.62)",
+        background: "rgba(var(--glass-rgb),0.62)",
         backdropFilter: "blur(24px) saturate(140%)",
         WebkitBackdropFilter: "blur(24px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
         borderRadius: 999,
         boxShadow:
-          "0 12px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(220,238,255,0.05)",
+          "0 12px 32px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
         maxWidth: "calc(100vw - 16px)",
         flexWrap: "nowrap",
         justifyContent: "center",
@@ -738,7 +742,7 @@ function HubNav({
               border: active
                 ? `0.5px solid ${ICE.accent}`
                 : "0.5px solid transparent",
-              background: active ? "rgba(156, 213, 255, 0.16)" : "transparent",
+              background: active ? "rgba(var(--accent-rgb),0.16)" : "transparent",
               color: active ? ICE.hi : ICE.mid,
               fontSize: compact ? 11 : 12.5,
               fontFamily: "inherit",
@@ -746,7 +750,7 @@ function HubNav({
               cursor: "pointer",
               transition: "all 0.2s ease",
               boxShadow: active
-                ? "inset 0 0 12px rgba(156,213,255,0.08), 0 0 16px rgba(156,213,255,0.18)"
+                ? "inset 0 0 12px rgba(var(--accent-rgb),0.08), 0 0 16px rgba(var(--accent-rgb),0.18)"
                 : "none",
               whiteSpace: "nowrap",
               textAlign: "center",

@@ -71,7 +71,6 @@ export default function Brain3D({
     active: false,
     startedAt: null,
   });
-  const [ready, setReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
   const [hubScreen, setHubScreen] = useState<HubScreen[]>([]);
   const isMobile = useIsMobile();
@@ -132,12 +131,13 @@ export default function Brain3D({
       }
     })();
     if (!renderer) {
-      setWebglFailed(true);
-      return;
+      const frame = requestAnimationFrame(() => setWebglFailed(true));
+      return () => cancelAnimationFrame(frame);
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(initialRect.width, initialRect.height);
     renderer.setClearColor(0x000000, 0);
+    renderer.domElement.className = "brain-particles";
     mount.appendChild(renderer.domElement);
 
     const root = new THREE.Group();
@@ -377,7 +377,8 @@ export default function Brain3D({
     const hubGroup = new THREE.Group();
     const hubMeshes: THREE.Sprite[] = [];
     const hubHalos: THREE.Sprite[] = [];
-    const haloColor = new THREE.Color(ICE.accent);
+    // Three.js needs a literal color. Light mode tints the composited canvas.
+    const haloColor = new THREE.Color(0x9cd5ff);
     hubsResolved.forEach((h, i) => {
       const sm = new THREE.SpriteMaterial({
         map: hubSpriteTex,
@@ -482,7 +483,7 @@ export default function Brain3D({
       ]);
       lineGeom.setAttribute("position", new THREE.BufferAttribute(verts, 3));
       const lineMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(ICE.accent),
+        color: haloColor,
         transparent: true,
         opacity: 0.18,
         blending: THREE.AdditiveBlending,
@@ -495,8 +496,6 @@ export default function Brain3D({
 
     tilt.add(subLineGroup);
     tilt.add(subGroup);
-
-    setReady(true);
 
     // Drag to rotate
     let rotY = 0.0,
@@ -781,7 +780,7 @@ export default function Brain3D({
       ref={mountRef}
       style={{ position: "absolute", inset: 0, zIndex: 1, overflow: "hidden" }}
     >
-      {ready &&
+      {hubScreen.length > 0 &&
         hubScreen.map((h) => {
           const cat = hubs[h.idx];
           const isActive = h.idx === activeHub || h.idx === expandedHub;
@@ -807,6 +806,7 @@ export default function Brain3D({
                   transform: `translate(0, ${(isMobile ? 18 : 22) + (isActive ? 4 : 0)}px)`,
                   textAlign: "center",
                   minWidth: isMobile ? 88 : 110,
+                  textShadow: "var(--label-shadow)",
                   userSelect: "none",
                 }}
               >
@@ -861,7 +861,7 @@ export default function Brain3D({
           isMobile={isMobile}
         />
       )}
-      {!ready && !webglFailed && (
+      {hubScreen.length === 0 && !webglFailed && (
         <div
           style={{
             position: "absolute",
@@ -914,7 +914,7 @@ function StaticFallback({
           transform: "translate(-50%, -50%)",
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(156,213,255,0.22) 0%, rgba(156,213,255,0.08) 40%, transparent 70%)",
+            "radial-gradient(circle, rgba(var(--accent-rgb),0.22) 0%, rgba(var(--accent-rgb),0.08) 40%, transparent 70%)",
           pointerEvents: "none",
         }}
       />

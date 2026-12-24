@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import ThemeToggle from "@/components/ThemeToggle";
 import { ICE } from "@/lib/brain";
 
 export function DetailLayout({
@@ -33,8 +34,8 @@ export function DetailLayout({
         position: "absolute",
         inset: 0,
         background:
-          "radial-gradient(ellipse at 30% 20%, #0f1a32 0%, #050810 55%)",
-        color: "rgba(190, 220, 255, 0.92)",
+          "radial-gradient(ellipse at 30% 20%, var(--detail-center) 0%, var(--background) 55%)",
+        color: "var(--heading)",
         fontFamily: "var(--font-sans)",
         overflowY: "auto",
         overflowX: "hidden",
@@ -45,18 +46,18 @@ export function DetailLayout({
       <style>{`
         @keyframes hd-fade { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
         @keyframes hd-pulse-kf {
-          0%, 100% { box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(220,238,255,0.05), 0 0 0 0 rgba(156,213,255,0); border-color: rgba(156,213,255,0.16); }
-          40% { box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(220,238,255,0.05), 0 0 0 3px rgba(156,213,255,0.45); border-color: rgba(156,213,255,0.6); }
+          0%, 100% { box-shadow: 0 20px 60px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05), 0 0 0 0 rgba(var(--accent-rgb),0); border-color: rgba(var(--accent-rgb),0.16); }
+          40% { box-shadow: 0 20px 60px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05), 0 0 0 3px rgba(var(--accent-rgb),0.45); border-color: rgba(var(--accent-rgb),0.6); }
         }
         .hd-pulse { animation: hd-pulse-kf 0.8s ease-in-out 2 !important; }
         .hd-eyebrow { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase;
-                      color: rgba(156, 213, 255, 0.55); font-weight: 500; }
+                      color: var(--muted); font-weight: 500; }
         .hd-pad { padding-left: 56px; padding-right: 56px; }
         .hd-h1 { font-size: 60px; }
         .hd-about-stack { max-width: 580px; margin: 0 auto; padding: 24px 0 80px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-        .hd-about-rule { width: 36px; height: 0.5px; background: rgba(156,213,255,0.22); margin: 28px 0; }
-        .hd-social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 0.5px solid rgba(156,213,255,0.16); background: rgba(156,213,255,0.04); color: rgba(220,238,255,0.78); font-size: 12px; letter-spacing: 0.2px; text-decoration: none; transition: all 0.15s ease; }
-        .hd-social-pill:hover { border-color: rgba(156,213,255,0.36); background: rgba(156,213,255,0.09); color: rgba(220,238,255,0.95); }
+        .hd-about-rule { width: 36px; height: 0.5px; background: rgba(var(--accent-rgb),0.22); margin: 28px 0; }
+        .hd-social-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 0.5px solid rgba(var(--accent-rgb),0.16); background: rgba(var(--accent-rgb),0.04); color: var(--body); font-size: 12px; letter-spacing: 0.2px; text-decoration: none; transition: all 0.15s ease; }
+        .hd-social-pill:hover { border-color: rgba(var(--accent-rgb),0.36); background: rgba(var(--accent-rgb),0.09); color: var(--heading); }
         @media (max-width: 720px) {
           .hd-pad { padding-left: 18px; padding-right: 18px; }
           .hd-h1 { font-size: 34px; letter-spacing: -0.4px; }
@@ -90,11 +91,11 @@ export function DetailLayout({
           width: 36,
           height: 36,
           borderRadius: 18,
-          border: "0.5px solid rgba(156,213,255,0.2)",
-          background: "rgba(5,8,16,0.7)",
+          border: "0.5px solid rgba(var(--accent-rgb),0.2)",
+          background: "rgba(var(--bar-rgb),0.7)",
           backdropFilter: "blur(12px) saturate(140%)",
           WebkitBackdropFilter: "blur(12px) saturate(140%)",
-          color: "rgba(220,238,255,0.75)",
+          color: "var(--body)",
           fontSize: 14,
           cursor: "pointer",
           fontFamily: "inherit",
@@ -128,22 +129,22 @@ function DetailHeader({
         zIndex: 10,
         paddingTop: 16,
         paddingBottom: 16,
-        background: "rgba(5,8,16,0.88)",
+        background: "rgba(var(--bar-rgb),0.88)",
         backdropFilter: "blur(16px) saturate(140%)",
         WebkitBackdropFilter: "blur(16px) saturate(140%)",
-        borderBottom: "0.5px solid rgba(156,213,255,0.08)",
+        borderBottom: "0.5px solid rgba(var(--accent-rgb),0.08)",
         display: "flex",
         alignItems: "center",
-        gap: 16,
+        gap: "clamp(6px, 2vw, 16px)",
       }}
     >
       <button
         onClick={onBack}
         style={{
           background: "transparent",
-          border: "0.5px solid rgba(156,213,255,0.2)",
+          border: "0.5px solid rgba(var(--accent-rgb),0.2)",
           borderRadius: 18,
-          color: "rgba(220,238,255,0.75)",
+          color: "var(--body)",
           padding: "7px 14px 7px 10px",
           fontSize: 12,
           letterSpacing: 0.5,
@@ -156,6 +157,7 @@ function DetailHeader({
       >
         <span style={{ fontSize: 14 }}>←</span> brain
       </button>
+      <ThemeToggle />
       <div style={{ flex: 1 }} />
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <div
@@ -170,7 +172,7 @@ function DetailHeader({
         <span
           style={{
             fontSize: 11,
-            color: "rgba(220,238,255,0.55)",
+            color: "var(--muted)",
             letterSpacing: 1,
           }}
         >

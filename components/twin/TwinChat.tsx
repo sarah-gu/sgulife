@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "@/components/ThemeToggle";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OPENERS } from "@/lib/twin/openers";
 import { visitKey, visitorId } from "@/lib/twin/visitor";
@@ -261,6 +262,7 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
                 <svg className={styles.chev} width="6" height="10" viewBox="0 0 6 10" aria-hidden="true"><path d="m1 1 4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </div>
             </div>
+            <ThemeToggle />
             <span className={styles.video}>{video}</span>
           </header>
 

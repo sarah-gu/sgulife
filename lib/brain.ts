@@ -3,12 +3,12 @@
 // were re-themed for a personal landing page.
 
 export const ICE = {
-  bg1: "#050810",
-  hi: "#e6f4ff",
-  mid: "rgba(190, 220, 255, 0.78)",
-  low: "rgba(190, 220, 255, 0.45)",
-  hairline: "rgba(140, 200, 255, 0.18)",
-  accent: "#9cd5ff",
+  bg1: "var(--background)",
+  hi: "var(--heading)",
+  mid: "var(--body)",
+  low: "var(--muted)",
+  hairline: "var(--hairline)",
+  accent: "var(--accent)",
 } as const;
 
 // ── Particle / scene constants ──────────────────────────────────────────

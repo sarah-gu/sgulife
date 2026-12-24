@@ -1,11 +1,114 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: dark;
+  --edge: #02040a;
+  --background: #050810;
+  --center: #0d1830;
+  --detail-center: #0f1a32;
+  --vignette: rgba(0, 0, 0, 0.75);
+  --heading: #e6f4ff;
+  --body: rgba(190, 220, 255, 0.78);
+  --muted: rgba(190, 220, 255, 0.45);
+  --hairline: rgba(140, 200, 255, 0.18);
+  --accent-rgb: 156, 213, 255;
+  --accent: rgb(var(--accent-rgb));
+  --text-rgb: 220, 238, 255;
+  --bar-rgb: 5, 8, 16;
+  --panel-rgb: 8, 14, 28;
+  --glass-rgb: 12, 20, 36;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --logo-filter: brightness(0) invert(1);
+  --link-opacity: 0.7;
+  --label-shadow: none;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --edge: #e7eff8;
+  --background: #f4f8fc;
+  --center: #ffffff;
+  --detail-center: #e5f1ff;
+  --vignette: rgba(115, 159, 201, 0.08);
+  --heading: #102944;
+  --body: #324f6c;
+  --muted: #506982;
+  --hairline: rgba(48, 102, 159, 0.23);
+  --accent-rgb: 21, 91, 156;
+  --text-rgb: 12, 35, 60;
+  --bar-rgb: 246, 250, 255;
+  --panel-rgb: 255, 255, 255;
+  --glass-rgb: 255, 255, 255;
+  --shadow: rgba(37, 71, 110, 0.14);
+  --logo-filter: brightness(0) invert(21%) sepia(20%) saturate(1400%) hue-rotate(171deg);
+  --link-opacity: 1;
+  --label-shadow: 0 0 3px white, 0 0 6px white, 0 0 10px white;
+}
+
+/* Keep the additive WebGL scene intact. Only its canvas becomes blue ink. */
+[data-theme="light"] .brain-particles {
+  filter: brightness(0) invert(27%) sepia(60%) saturate(1350%) hue-rotate(175deg);
+}
+
+/* Soften particles behind the introduction and logo row on short screens. */
+@media (min-width: 721px) {
+  [data-theme="light"] .brain-particles {
+    mask-image: linear-gradient(to bottom, transparent 55px, #0003 180px, black min(260px, 36vh));
+  }
+}
+
+.date-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.theme-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--body);
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+.date-row .theme-toggle {
+  margin: -10px -7px -10px 0;
+}
+
+.theme-toggle:hover {
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.theme-toggle .to-dark,
+[data-theme="light"] .theme-toggle .to-light { display: none; }
+[data-theme="light"] .theme-toggle .to-dark { display: block; }
+
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: #02040a;
-  color: #e6f4ff;
+  background: var(--edge);
+  color: var(--heading);
   -webkit-font-smoothing: antialiased;
   font-family: var(--font-sans), system-ui, sans-serif;
 }
@@ -35,7 +138,7 @@ html, body {
 }
 
 [data-now-trigger]:focus-visible {
-  outline: 1px dashed rgba(156, 213, 255, 0.5);
+  outline: 1px dashed var(--accent);
   outline-offset: 4px;
   border-radius: 2px;
 }

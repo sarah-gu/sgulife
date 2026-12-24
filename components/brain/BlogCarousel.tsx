@@ -154,71 +154,71 @@ export default function BlogCarousel({ posts, home }: { posts: BlogPost[]; home:
           grid-area: 1 / 1; width: var(--bc-w); display: flex; flex-direction: column; overflow: hidden;
           text-decoration: none; color: inherit; border-radius: 16px; user-select: none; -webkit-user-drag: none;
           touch-action: pan-y; -webkit-touch-callout: none;
-          background: linear-gradient(160deg, #131c31 0%, #080d1a 100%); /* solid, so a neighbor never shows through the front card */
-          border: 0.5px solid rgba(156,213,255,0.16);
-          box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(220,238,255,0.05);
+          background: linear-gradient(160deg, light-dark(#fff, #131c31) 0%, light-dark(#edf5fd, #080d1a) 100%); /* solid, so a neighbor never shows through the front card */
+          border: 0.5px solid rgba(var(--accent-rgb),0.16);
+          box-shadow: 0 20px 60px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05);
           transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, filter 0.5s ease,
                       border-color 0.3s ease, box-shadow 0.3s ease;
           will-change: transform, opacity; outline: none;
         }
         /* All three places list the same transforms, so a card turns smoothly from one to the next. --bc-drag is the finger. */
-        .bc-card[data-place="front"] { z-index: 3; transform: translateX(var(--bc-drag, 0px)) rotateY(0deg) scale(1); border-color: rgba(156,213,255,0.34);
-          box-shadow: 0 28px 80px rgba(0,0,0,0.55), 0 0 44px rgba(156,213,255,0.12), inset 0 1px 0 rgba(220,238,255,0.07); }
-        .bc-card[data-place="front"]:hover { border-color: rgba(156,213,255,0.55); }
+        .bc-card[data-place="front"] { z-index: 3; transform: translateX(var(--bc-drag, 0px)) rotateY(0deg) scale(1); border-color: rgba(var(--accent-rgb),0.34);
+          box-shadow: 0 28px 80px var(--shadow), 0 0 44px rgba(var(--accent-rgb),0.12), inset 0 1px 0 rgba(220,238,255,0.07); }
+        .bc-card[data-place="front"]:hover { border-color: rgba(var(--accent-rgb),0.55); }
         .bc-card[data-place="left"]  { z-index: 2; transform: translateX(calc(-1 * var(--bc-shift) + var(--bc-drag, 0px))) rotateY(var(--bc-tilt)) scale(var(--bc-small)); }
         .bc-card[data-place="right"] { z-index: 2; transform: translateX(calc(var(--bc-shift) + var(--bc-drag, 0px))) rotateY(calc(-1 * var(--bc-tilt))) scale(var(--bc-small)); }
         .bc-card[data-place="left"], .bc-card[data-place="right"] { opacity: 0.55; filter: saturate(0.7) brightness(0.7); cursor: pointer; }
         .bc-card[data-place="left"]:hover, .bc-card[data-place="right"]:hover { opacity: 0.8; filter: saturate(0.85) brightness(0.85); }
         .bc-card[data-place="back"]  { z-index: 1; transform: scale(0.6); opacity: 0; pointer-events: none; }
-        .bc-card:focus-visible { border-color: ${ICE.accent}; box-shadow: 0 0 0 2px rgba(156,213,255,0.5), 0 28px 80px rgba(0,0,0,0.55); }
+        .bc-card:focus-visible { border-color: ${ICE.accent}; box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.5), 0 28px 80px var(--shadow); }
         .bc-arrived[data-place="front"] { animation: bc-arrive 0.9s ease-in-out 0.5s 2; }
         @keyframes bc-arrive {
-          0%, 100% { box-shadow: 0 28px 80px rgba(0,0,0,0.55), 0 0 0 0 rgba(156,213,255,0); }
-          45% { box-shadow: 0 28px 80px rgba(0,0,0,0.55), 0 0 0 3px rgba(156,213,255,0.5); }
+          0%, 100% { box-shadow: 0 28px 80px var(--shadow), 0 0 0 0 rgba(var(--accent-rgb),0); }
+          45% { box-shadow: 0 28px 80px var(--shadow), 0 0 0 3px rgba(var(--accent-rgb),0.5); }
         }
         .bc-cover { position: relative; width: 100%; aspect-ratio: 16 / 9; background: linear-gradient(140deg, #14233f, #0a1222); overflow: hidden; }
         .bc-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-          box-shadow: inset 0 -44px 60px -28px rgba(8,14,28,0.7); }
+          box-shadow: inset 0 -44px 60px -28px rgba(var(--panel-rgb),0.7); }
         .bc-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
         .bc-meta { font: 500 10px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.4px; text-transform: uppercase; color: ${ICE.accent}; opacity: 0.75; }
         .bc-title { font-family: var(--font-serif); font-weight: 400; font-size: 27px; line-height: 1.1; letter-spacing: -0.3px; color: ${ICE.hi}; margin: 0; text-wrap: balance; }
-        .bc-sub { font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: 1.3; color: rgba(220,238,255,0.72); margin: 0; }
-        .bc-excerpt { font-size: 13.5px; line-height: 1.6; color: rgba(220,238,255,0.66); margin: 4px 0 0; text-wrap: pretty;
+        .bc-sub { font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: 1.3; color: var(--body); margin: 0; }
+        .bc-excerpt { font-size: 13.5px; line-height: 1.6; color: var(--body); margin: 4px 0 0; text-wrap: pretty;
           display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .bc-read { margin-top: auto; padding-top: 10px; font-size: 12px; letter-spacing: 0.3px; color: ${ICE.accent}; display: flex; align-items: center; gap: 6px; }
         .bc-read i { font-style: normal; transition: transform 0.2s ease; }
         .bc-card[data-place="front"]:hover .bc-read i { transform: translate(2px, -2px); }
         .bc-controls { margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 14px; }
-        .bc-arrow { width: 34px; height: 34px; border-radius: 17px; border: 0.5px solid rgba(156,213,255,0.2); background: rgba(156,213,255,0.04);
-          color: rgba(220,238,255,0.78); font: inherit; font-size: 14px; cursor: pointer; transition: all 0.15s ease; }
-        .bc-arrow:hover { border-color: rgba(156,213,255,0.4); background: rgba(156,213,255,0.1); color: ${ICE.hi}; }
+        .bc-arrow { width: 34px; height: 34px; border-radius: 17px; border: 0.5px solid rgba(var(--accent-rgb),0.2); background: rgba(var(--accent-rgb),0.04);
+          color: var(--body); font: inherit; font-size: 14px; cursor: pointer; transition: all 0.15s ease; }
+        .bc-arrow:hover { border-color: rgba(var(--accent-rgb),0.4); background: rgba(var(--accent-rgb),0.1); color: ${ICE.hi}; }
         .bc-side { display: none; }
         .bc-dots { display: flex; align-items: center; gap: 2px; }
         .bc-dot { padding: 10px 4px; border: 0; background: transparent; cursor: pointer; display: flex; }
         .bc-dot span { display: block; position: relative; overflow: hidden; width: 7px; height: 7px; border-radius: 999px;
-          background: rgba(156,213,255,0.26); transition: width 0.35s ease, background 0.3s ease; }
-        .bc-dot:hover span { background: rgba(156,213,255,0.5); }
-        .bc-dot[aria-current="true"] span { width: 34px; background: rgba(156,213,255,0.24); }
+          background: rgba(var(--accent-rgb),0.26); transition: width 0.35s ease, background 0.3s ease; }
+        .bc-dot:hover span { background: rgba(var(--accent-rgb),0.5); }
+        .bc-dot[aria-current="true"] span { width: 34px; background: rgba(var(--accent-rgb),0.24); }
         .bc-dot[aria-current="true"] span.bc-still { background: ${ICE.accent}; }
         .bc-fill { position: absolute; inset: 0; border-radius: inherit; background: ${ICE.accent}; transform-origin: left center;
           animation: bc-fill ${TURN_SECONDS}s linear forwards; }
         @keyframes bc-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         .bc-home { margin-top: 18px; text-align: center; }
         .bc-home a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12px; letter-spacing: 0.2px;
-          border: 0.5px solid rgba(156,213,255,0.16); background: rgba(156,213,255,0.04); color: rgba(220,238,255,0.78); text-decoration: none; transition: all 0.15s ease; }
-        .bc-home a:hover { border-color: rgba(156,213,255,0.36); background: rgba(156,213,255,0.09); color: rgba(220,238,255,0.95); }
+          border: 0.5px solid rgba(var(--accent-rgb),0.16); background: rgba(var(--accent-rgb),0.04); color: var(--body); text-decoration: none; transition: all 0.15s ease; }
+        .bc-home a:hover { border-color: rgba(var(--accent-rgb),0.36); background: rgba(var(--accent-rgb),0.09); color: var(--heading); }
         /* A wide screen: an arrow at each side of the ring, just outside the neighbors where there is
            room and over their outer edges where there is not. They take the place of the small arrows. */
         @media (min-width: 721px) {
           .bc-side { --reach: calc(var(--bc-w) * (var(--bc-shift-n) + var(--bc-small) / 2) + 70px);
             position: absolute; top: 50%; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0;
-            border-radius: 50%; border: 0.5px solid rgba(156,213,255,0.32); background: rgba(8,13,26,0.8); color: rgba(220,238,255,0.86);
+            border-radius: 50%; border: 0.5px solid rgba(var(--accent-rgb),0.32); background: rgba(var(--panel-rgb),0.8); color: var(--heading);
             cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
             transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
           .bc-side[data-dir="prev"] { left: max(0px, calc(50% - var(--reach))); }
           .bc-side[data-dir="next"] { right: max(0px, calc(50% - var(--reach))); }
-          .bc-side:hover { border-color: rgba(156,213,255,0.62); background: rgba(22,34,60,0.94); color: #fff; }
-          .bc-side:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(156,213,255,0.5); }
+          .bc-side:hover { border-color: rgba(var(--accent-rgb),0.62); background: light-dark(#fff, rgba(22,34,60,0.94)); color: light-dark(#09213f, #fff); }
+          .bc-side:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.5); }
           .bc-controls .bc-arrow { display: none; }
         }
         /* With room to spare, the neighbors stand clear of the front card so their titles can be read. */

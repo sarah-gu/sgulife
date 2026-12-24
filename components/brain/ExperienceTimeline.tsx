@@ -118,7 +118,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-grid { --cut-w: calc(var(--xt-h1) * 4.3); --cut-h: calc(var(--xt-h1) * 1.04 + 46px); position: absolute;
           inset: 0 0 ${AXIS_HEIGHT}px 0; pointer-events: none;
           clip-path: polygon(var(--cut-w) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut-h), var(--cut-w) var(--cut-h)); }
-        .xt-grid i { position: absolute; top: 0; bottom: 0; border-left: 0.5px solid rgba(156,213,255,0.09); }
+        .xt-grid i { position: absolute; top: 0; bottom: 0; border-left: 0.5px solid rgba(var(--accent-rgb),0.09); }
 
         .xt-lane { position: absolute; left: 0; right: 0; height: var(--xt-lane); }
 
@@ -127,43 +127,43 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-name-row { position: absolute; left: 0; right: 0; top: 2px; display: flex; pointer-events: none; }
         .xt-label { flex: none; display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 2px 0; border: 0;
           background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; outline: none; pointer-events: auto; }
-        .xt-logo { position: relative; flex: none; display: grid; place-items: center; overflow: hidden; background: #0f1b33;
+        .xt-logo { position: relative; flex: none; display: grid; place-items: center; overflow: hidden; background: light-dark(#e0ebf8, #0f1b33);
           border: 0.5px solid ${ICE.hairline}; font-family: var(--font-serif); line-height: 1; color: ${ICE.hi}; }
         .xt-logo img { object-fit: cover; }
-        .xt-co { font-family: var(--font-serif); font-size: 21px; line-height: 1; letter-spacing: 0.1px; color: rgba(230,244,255,0.84);
+        .xt-co { font-family: var(--font-serif); font-size: 21px; line-height: 1; letter-spacing: 0.1px; color: var(--heading);
           transition: color 0.25s ease; }
-        .xt-lane[data-on="true"] .xt-co { color: #fff; }
+        .xt-lane[data-on="true"] .xt-co { color: light-dark(#09213f, #fff); }
         .xt-label:focus-visible { box-shadow: 0 0 0 1px ${ICE.accent}; }
 
-        .xt-bar { position: absolute; top: 33px; height: 7px; background: rgba(156,213,255,0.5); cursor: pointer;
+        .xt-bar { position: absolute; top: 33px; height: 7px; background: rgba(var(--accent-rgb),0.5); cursor: pointer;
           transition: background 0.25s ease, box-shadow 0.25s ease; }
         .xt-bar::before { content: ""; position: absolute; inset: -6px 0 -8px; } /* easier to point at than a 7px bar */
-        .xt-lane[data-on="true"] .xt-bar { background: #d6eeff; box-shadow: 0 0 16px rgba(156,213,255,0.7), 0 0 3px rgba(220,238,255,0.9); }
+        .xt-lane[data-on="true"] .xt-bar { background: light-dark(#1161b1, #d6eeff); box-shadow: 0 0 16px rgba(var(--accent-rgb),0.7), 0 0 3px var(--heading); }
         /* A hairline joins the stints of a role that was returned to. */
-        .xt-link { position: absolute; top: 36px; border-top: 0.5px solid rgba(156,213,255,0.32); pointer-events: none;
+        .xt-link { position: absolute; top: 36px; border-top: 0.5px solid rgba(var(--accent-rgb),0.32); pointer-events: none;
           transition: border-color 0.25s ease; }
-        .xt-lane[data-on="true"] .xt-link { border-top-color: rgba(214,238,255,0.7); }
+        .xt-lane[data-on="true"] .xt-link { border-top-color: rgba(var(--accent-rgb),0.7); }
         /* The role still going ends in a lit point at "now". */
         .xt-now { position: absolute; right: -4px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #fff;
-          box-shadow: 0 0 10px 2px rgba(156,213,255,0.9); animation: xt-pulse 2.6s ease-in-out infinite; }
-        @keyframes xt-pulse { 0%, 100% { box-shadow: 0 0 8px 1px rgba(156,213,255,0.7); } 50% { box-shadow: 0 0 16px 5px rgba(156,213,255,0.95); } }
+          box-shadow: 0 0 10px 2px rgba(var(--accent-rgb),0.9); animation: xt-pulse 2.6s ease-in-out infinite; }
+        @keyframes xt-pulse { 0%, 100% { box-shadow: 0 0 8px 1px rgba(var(--accent-rgb),0.7); } 50% { box-shadow: 0 0 16px 5px rgba(var(--accent-rgb),0.95); } }
 
         /* A school: a faint band behind the lanes, named at its foot. */
         .xt-school { position: absolute; bottom: ${AXIS_HEIGHT}px; display: flex; align-items: flex-end; pointer-events: none;
-          background: linear-gradient(180deg, rgba(156,213,255,0.03) 0%, rgba(156,213,255,0.09) 100%);
-          border-left: 0.5px solid rgba(156,213,255,0.22); border-right: 0.5px solid rgba(156,213,255,0.22); }
+          background: linear-gradient(180deg, rgba(var(--accent-rgb),0.03) 0%, rgba(var(--accent-rgb),0.09) 100%);
+          border-left: 0.5px solid rgba(var(--accent-rgb),0.22); border-right: 0.5px solid rgba(var(--accent-rgb),0.22); }
         .xt-school[data-cut="true"] { border-left: 0; } /* it began before the axis does */
         .xt-school span { flex: 1; min-width: 0; height: ${SCHOOL_ROW}px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-          font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: ${SCHOOL_ROW}px; color: rgba(210,232,255,0.8); }
+          font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: ${SCHOOL_ROW}px; color: var(--body); }
 
-        .xt-school small { margin-left: 6px; font-size: 15px; color: rgba(210,232,255,0.56); } /* the degree */
+        .xt-school small { margin-left: 6px; font-size: 15px; color: var(--muted); } /* the degree */
         .xt-school span[data-degree="true"] { overflow: visible; } /* on a narrow band the degree runs past its edge and is not cut short */
 
-        .xt-axis { position: absolute; left: 0; right: 0; bottom: 0; height: ${AXIS_HEIGHT}px; border-top: 0.5px solid rgba(156,213,255,0.34); }
+        .xt-axis { position: absolute; left: 0; right: 0; bottom: 0; height: ${AXIS_HEIGHT}px; border-top: 0.5px solid rgba(var(--accent-rgb),0.34); }
         /* A year's number sits in the middle of its stretch of the axis, after the tick where it starts. */
-        .xt-year { position: absolute; top: 0; height: 7px; border-left: 0.5px solid rgba(156,213,255,0.5); }
+        .xt-year { position: absolute; top: 0; height: 7px; border-left: 0.5px solid rgba(var(--accent-rgb),0.5); }
         .xt-year span { position: absolute; left: 0; right: 0; top: 11px; text-align: center; font-family: var(--font-serif); font-size: 17px;
-          line-height: 1; color: rgba(200,226,255,0.8); }
+          line-height: 1; color: var(--body); }
         .xt-axis em { position: absolute; right: 0; top: -${SCHOOL_ROW - 9}px; font-family: var(--font-serif); font-size: 16px; line-height: 1;
           color: ${ICE.hi}; }
 
@@ -173,41 +173,41 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         @keyframes xt-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
         .xt-who { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
         .xt-name { font-family: var(--font-serif); font-size: 30px; line-height: 1.08; letter-spacing: -0.2px; color: ${ICE.hi}; }
-        .xt-sub { margin-top: 7px; font-size: 14px; line-height: 1.45; color: rgba(220,238,255,0.86); }
-        .xt-sub span { color: rgba(220,238,255,0.56); }
+        .xt-sub { margin-top: 7px; font-size: 14px; line-height: 1.45; color: var(--heading); }
+        .xt-sub span { color: var(--muted); }
         .xt-dates { margin-top: 10px; font: 500 10.5px/1.4 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.2px; text-transform: uppercase;
           color: ${ICE.accent}; opacity: 0.75; }
-        .xt-text { margin: 5px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.65; color: rgba(220,238,255,0.8); text-wrap: pretty; }
+        .xt-text { margin: 5px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.65; color: var(--body); text-wrap: pretty; }
 
         /* The phone's list. The rail runs down behind the logos, which are its stops: each row and
            each school's name draws its own stretch, from the first logo to the last and no further. */
         .xt-list { display: none; }
         .xt-row, .xt-group-head { position: relative; }
         .xt-row::before, .xt-group-head::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0;
-          border-left: 0.5px solid rgba(156,213,255,0.3); }
+          border-left: 0.5px solid rgba(var(--accent-rgb),0.3); }
         .xt-group > :first-child::before { top: -20px; } /* across the gap from the group above */
         .xt-row[data-first="true"]::before { top: 21px; }
         .xt-row[data-last="true"]::before { bottom: auto; height: 21px; }
         /* A school's band, around the roles held during it. */
         /* Its edge is a shadow and not a border, which would push its rows off the rail by its own width. */
         .xt-group[data-school="true"] { margin: 8px -10px; padding: 10px 10px 2px;
-          background: linear-gradient(180deg, rgba(156,213,255,0.075) 0%, rgba(156,213,255,0.03) 100%);
-          box-shadow: inset 0 0 0 0.5px rgba(156,213,255,0.2); }
+          background: linear-gradient(180deg, rgba(var(--accent-rgb),0.075) 0%, rgba(var(--accent-rgb),0.03) 100%);
+          box-shadow: inset 0 0 0 0.5px rgba(var(--accent-rgb),0.2); }
         .xt-group-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 0 0 4px 38px;
-          font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.22; color: rgba(210,232,255,0.86); }
-        .xt-group-head small { display: block; margin-top: 2px; font-size: 15px; color: rgba(210,232,255,0.58); } /* the degree */
+          font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.22; color: var(--heading); }
+        .xt-group-head small { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); } /* the degree */
         .xt-when { font: 400 12.5px/1.2 var(--font-sans, system-ui), sans-serif; font-style: normal; font-variant-numeric: tabular-nums; letter-spacing: 0.1px;
-          white-space: nowrap; color: rgba(190,220,255,0.62); }
+          white-space: nowrap; color: var(--muted); }
         .xt-when b { font-weight: 400; color: ${ICE.hi}; }
         .xt-row-head { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%;
           min-height: 46px; margin: 0; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
           outline: none; -webkit-tap-highlight-color: transparent; }
-        .xt-row-name { font-family: var(--font-serif); font-size: 21px; line-height: 1.14; letter-spacing: 0.1px; color: rgba(230,244,255,0.86);
+        .xt-row-name { font-family: var(--font-serif); font-size: 21px; line-height: 1.14; letter-spacing: 0.1px; color: var(--heading);
           transition: color 0.25s ease; }
         .xt-row { scroll-margin: 12px 0 104px; } /* brought into view clear of the bar fixed to the foot of the page */
         .xt-row .xt-logo { transition: box-shadow 0.25s ease; }
-        .xt-row[data-on="true"] .xt-row-name { color: #fff; }
-        .xt-row[data-on="true"] .xt-logo { box-shadow: 0 0 0 1px rgba(214,238,255,0.75), 0 0 14px rgba(156,213,255,0.55); } /* lit, like its lane on the chart */
+        .xt-row[data-on="true"] .xt-row-name { color: light-dark(#09213f, #fff); }
+        .xt-row[data-on="true"] .xt-logo { box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.75), 0 0 14px rgba(var(--accent-rgb),0.55); } /* lit, like its lane on the chart */
         .xt-row-head:focus-visible .xt-row-name { text-decoration: underline; text-decoration-color: ${ICE.accent}; text-underline-offset: 4px; }
         .xt-row-body { padding: 0 0 16px 38px; animation: xt-in 0.3s ease; }
         .xt-row-body .xt-sub { margin-top: 0; }

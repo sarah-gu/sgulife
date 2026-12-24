@@ -47,6 +47,24 @@ export const metadata: Metadata = {
   },
 };
 
+// Resolve the palette before first paint, including on statically generated pages.
+const themeScript = `
+  (() => {
+    const dark = matchMedia("(prefers-color-scheme: dark)");
+    function sync() {
+      let saved;
+      try { saved = localStorage.getItem("theme"); } catch {}
+      document.documentElement.dataset.theme =
+        saved === "dark" || saved === "light" ? saved : dark.matches ? "dark" : "light";
+    }
+    sync();
+    dark.addEventListener("change", sync);
+    window.addEventListener("storage", e => {
+      if (e.key === "theme" || e.key === null) sync();
+    });
+  })();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -55,8 +73,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${inter.variable} ${cormorant.variable} antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

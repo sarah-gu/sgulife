@@ -35,11 +35,11 @@ export default function PhotoStrip({ photos }: Props) {
         borderRadius: 16,
         border: `0.5px solid ${ICE.hairline}`,
         background:
-          "linear-gradient(160deg, rgba(20,30,52,0.55) 0%, rgba(8,14,28,0.65) 100%)",
+          "linear-gradient(160deg, light-dark(#fff, rgba(20,30,52,0.55)) 0%, rgba(var(--panel-rgb),0.65) 100%)",
         backdropFilter: "blur(20px) saturate(140%)",
         WebkitBackdropFilter: "blur(20px) saturate(140%)",
         boxShadow:
-          "0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(220,238,255,0.05)",
+          "0 30px 80px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
@@ -54,7 +54,7 @@ export default function PhotoStrip({ photos }: Props) {
       <div
         style={{
           padding: "16px 18px 12px",
-          borderBottom: "0.5px solid rgba(156,213,255,0.12)",
+          borderBottom: "0.5px solid rgba(var(--accent-rgb),0.12)",
           display: "flex",
           alignItems: "baseline",
           justifyContent: "space-between",
@@ -76,7 +76,7 @@ export default function PhotoStrip({ photos }: Props) {
             fontSize: 9.5,
             letterSpacing: 1.6,
             textTransform: "uppercase",
-            color: "rgba(156, 213, 255, 0.55)",
+            color: "var(--muted)",
           }}
         >
           {photos.length} photos
@@ -93,7 +93,7 @@ export default function PhotoStrip({ photos }: Props) {
           display: "flex",
           gap: 14,
           scrollbarWidth: "thin",
-          scrollbarColor: "rgba(156,213,255,0.25) transparent",
+          scrollbarColor: "rgba(var(--accent-rgb),0.25) transparent",
         }}
       >
         {groups.map((g, gi) => (
@@ -106,7 +106,7 @@ export default function PhotoStrip({ photos }: Props) {
                   width: 1,
                   alignSelf: "stretch",
                   margin: "36px 12px",
-                  background: "rgba(156,213,255,0.16)",
+                  background: "rgba(var(--accent-rgb),0.16)",
                 }}
               />
             )}
@@ -147,7 +147,7 @@ function PhotoCard({ photo, slug }: { photo: TravelPhoto; slug?: string }) {
           borderRadius: 10,
           overflow: "hidden",
           background: "rgba(0,0,0,0.3)",
-          border: "0.5px solid rgba(156,213,255,0.08)",
+          border: "0.5px solid rgba(var(--accent-rgb),0.08)",
         }}
       >
         <Image
@@ -184,7 +184,7 @@ function PhotoCard({ photo, slug }: { photo: TravelPhoto; slug?: string }) {
         <span
           style={{
             fontSize: 11,
-            color: "rgba(220,238,255,0.6)",
+            color: "var(--muted)",
             letterSpacing: 0.2,
           }}
         >

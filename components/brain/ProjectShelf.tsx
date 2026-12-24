@@ -81,15 +81,15 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
         /* The screenshot runs the full width of the space at its own shape. Where the space is too
            short for that, the photo gives up height and the screenshot is cut off at the foot. */
         .pj-photo { position: relative; flex: 0 1 auto; width: 100%; aspect-ratio: var(--pj-aspect, 16 / 9); min-height: 96px; overflow: hidden;
-          background: #0a1222; border: 0.5px solid rgba(156,213,255,0.16); box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(220,238,255,0.05); }
+          background: #0a1222; border: 0.5px solid rgba(var(--accent-rgb),0.16); box-shadow: 0 20px 60px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05); }
         .pj-photo img { object-fit: cover; object-position: top; }
         .pj-words { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
         .pj-name { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
           font-family: var(--font-serif); font-size: 30px; line-height: 1.1; letter-spacing: -0.3px; color: ${ICE.hi}; }
         .pj-name span { font-family: var(--font-sans); font-size: 15px; color: ${ICE.accent}; opacity: 0.6; }
-        .pj-award { max-width: 100%; padding: 5px 10px; border-radius: 999px; background: rgba(8,14,28,0.78); border: 0.5px solid rgba(220,200,140,0.45);
-          color: rgba(255,240,200,0.92); font-size: 10.5px; letter-spacing: 0.3px; font-weight: 500; }
-        .pj-desc { margin: 0; font-size: 14.5px; line-height: 1.6; color: rgba(220,238,255,0.74); text-wrap: pretty; }
+        .pj-award { max-width: 100%; padding: 5px 10px; border-radius: 999px; background: light-dark(#fff7e6, rgba(8,14,28,0.78)); border: 0.5px solid rgba(220,200,140,0.45);
+          color: light-dark(#805718, rgba(255,240,200,0.92)); font-size: 10.5px; letter-spacing: 0.3px; font-weight: 500; }
+        .pj-desc { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--body); text-wrap: pretty; }
         .pj-host { font: 500 10.5px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.2px; text-transform: uppercase; color: ${ICE.accent}; opacity: 0.7; }
         .pj-heading { transition: opacity 0.25s ease; }
         .pj-h1 { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: clamp(40px, 4.2vw, 60px); line-height: 1.04;
@@ -97,21 +97,21 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
 
         /* The row of panels. */
         .pj-row { position: relative; display: flex; gap: 22px; min-width: 0; height: 100%; overflow-x: auto; overflow-y: hidden; padding: 14px var(--pj-edge) 26px 8px;
-          overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(156,213,255,0.25) transparent;
+          overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb),0.25) transparent;
           -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 44px), transparent 100%);
           mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 44px), transparent 100%); }
         .pj-row::after { content: ""; flex: 0 0 1px; } /* keeps the padding after the last panel */
         .pj-panel { position: relative; flex: 0 0 var(--pj-w); height: 100%; display: block; overflow: hidden;
-          color: inherit; text-decoration: none; cursor: pointer; outline: none; background: #0a1222; border: 0.5px solid rgba(156,213,255,0.14);
+          color: inherit; text-decoration: none; cursor: pointer; outline: none; background: #0a1222; border: 0.5px solid rgba(var(--accent-rgb),0.14);
           transition: border-color 0.3s ease, box-shadow 0.3s ease, filter 0.4s ease; }
         .pj-panel img { object-fit: cover; filter: saturate(0.9) brightness(0.82); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease; }
         .pj-panel::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: opacity 0.4s ease;
           background: linear-gradient(180deg, rgba(5,8,16,0.18) 0%, rgba(5,8,16,0.52) 42%, rgba(5,8,16,0.56) 64%, rgba(5,8,16,0.28) 100%); }
-        .pj-panel[data-on="true"] { border-color: rgba(156,213,255,0.5);
-          box-shadow: 0 0 0 1px rgba(156,213,255,0.22), 0 24px 60px rgba(0,0,0,0.5), 0 0 40px rgba(156,213,255,0.12); }
+        .pj-panel[data-on="true"] { border-color: rgba(var(--accent-rgb),0.5);
+          box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.22), 0 24px 60px var(--shadow), 0 0 40px rgba(var(--accent-rgb),0.12); }
         .pj-panel[data-on="true"] img { transform: scale(1.05); filter: none; }
         .pj-panel[data-on="true"]::after { opacity: 0.7; }
-        .pj-panel:focus-visible { border-color: ${ICE.accent}; box-shadow: 0 0 0 2px rgba(156,213,255,0.5); }
+        .pj-panel:focus-visible { border-color: ${ICE.accent}; box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.5); }
         .pj-row[data-any="true"] .pj-panel:not([data-on="true"]) { filter: brightness(0.6) saturate(0.8); }
         .pj-label { position: absolute; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); z-index: 1; display: flex; flex-direction: column; gap: 20px;
           text-align: center; text-shadow: 0 1px 16px rgba(0,0,0,0.7); text-wrap: balance; }

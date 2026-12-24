@@ -29,8 +29,8 @@ const TravelMap = dynamic(() => import("./TravelMap"), {
         width: "100%",
         aspectRatio: "980 / 480",
         borderRadius: 16,
-        border: "0.5px solid rgba(156,213,255,0.16)",
-        background: "rgba(8, 14, 28, 0.6)",
+        border: "0.5px solid rgba(var(--accent-rgb),0.16)",
+        background: "rgba(var(--panel-rgb),0.6)",
       }}
     />
   ),
@@ -128,10 +128,10 @@ function NeuronFooter({
         paddingTop: 14,
         paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))",
         background:
-          "linear-gradient(0deg, rgba(5,8,16,0.94) 0%, rgba(5,8,16,0.82) 65%, rgba(5,8,16,0.55) 100%)",
+          "linear-gradient(0deg, rgba(var(--bar-rgb),0.94) 0%, rgba(var(--bar-rgb),0.82) 65%, rgba(var(--bar-rgb),0.55) 100%)",
         backdropFilter: "blur(16px) saturate(140%)",
         WebkitBackdropFilter: "blur(16px) saturate(140%)",
-        borderTop: "0.5px solid rgba(156,213,255,0.14)",
+        borderTop: "0.5px solid rgba(var(--accent-rgb),0.14)",
         display: "grid",
         gridTemplateColumns: "1fr 1fr",
         gap: 16,
@@ -199,9 +199,9 @@ function AboutView({ about }: { about: AboutDetail }) {
               height: 140,
               borderRadius: "50%",
               overflow: "hidden",
-              border: "0.5px solid rgba(156,213,255,0.3)",
+              border: "0.5px solid rgba(var(--accent-rgb),0.3)",
               boxShadow:
-                "0 0 32px rgba(156,213,255,0.18), inset 0 0 0 1px rgba(220,238,255,0.06)",
+                "0 0 32px rgba(var(--accent-rgb),0.18), inset 0 0 0 1px rgba(220,238,255,0.06)",
               flexShrink: 0,
             }}
           >
@@ -233,7 +233,7 @@ function AboutView({ about }: { about: AboutDetail }) {
               fontFamily: "var(--font-serif)",
               fontSize: 16,
               fontStyle: "italic",
-              color: "rgba(220,238,255,0.7)",
+              color: "var(--body)",
               letterSpacing: 0.1,
             }}
           >
@@ -246,7 +246,7 @@ function AboutView({ about }: { about: AboutDetail }) {
               alignItems: "center",
               gap: 8,
               fontSize: 11,
-              color: "rgba(220,238,255,0.5)",
+              color: "var(--muted)",
               letterSpacing: 1.6,
               textTransform: "uppercase",
             }}
@@ -271,7 +271,7 @@ function AboutView({ about }: { about: AboutDetail }) {
               textAlign: "left",
               fontSize: 16,
               lineHeight: 1.7,
-              color: "rgba(220,238,255,0.82)",
+              color: "var(--body)",
               textWrap: "pretty",
             }}
           >
@@ -283,7 +283,7 @@ function AboutView({ about }: { about: AboutDetail }) {
               <p>{about.interests}</p>
               <Link
                 href="/books"
-                className="group mt-2 inline-flex items-center gap-2 py-1 text-sm focus-visible:outline-sky-200"
+                className="group mt-2 inline-flex items-center gap-2 py-1 text-sm focus-visible:outline-(--accent)"
                 style={{ color: ICE.accent }}
               >
                 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinejoin="round">
@@ -323,7 +323,7 @@ function AboutView({ about }: { about: AboutDetail }) {
             style={{
               marginTop: 24,
               fontSize: 13,
-              color: "rgba(220,238,255,0.55)",
+              color: "var(--muted)",
               fontStyle: "italic",
               letterSpacing: 0.2,
             }}
