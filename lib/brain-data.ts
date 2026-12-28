@@ -119,7 +119,7 @@ export function loadBrainData(): BrainData {
 
   const summaries = {
     ...c.hubs,
-    projects: { stat: `${spellOut(details.projects.length)} builds`, recent: details.projects[0]?.name ?? "" },
+    projects: { stat: `${spellOut(details.projects.length)} projects`, recent: details.projects[0]?.name ?? "" },
     experience: { stat: `${spellOut(details.experience.length)} roles`, recent: details.experience[0]?.company ?? "" },
     blog: { stat: postCount, recent: posts[0]?.title ?? "" },
   };

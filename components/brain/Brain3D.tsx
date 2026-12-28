@@ -91,22 +91,14 @@ export default function Brain3D({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       32,
-      initialRect.width / initialRect.height,
+      initialRect.width / Math.max(1, initialRect.height),
       0.1,
       1000,
     );
-    // On a wide screen the camera sits back far enough that the brain overlaps the intro text and
-    // the nav less. On a tall one it moves back further still, so the brain fits the width.
-    const cameraZForAspect = (aspect: number) => {
-      const wide = 6.3;
-      const base = 5.4;
-      return Math.max(wide, base / Math.max(0.45, aspect));
-    };
-    camera.position.set(
-      0,
-      0,
-      cameraZForAspect(initialRect.width / initialRect.height),
-    );
+    // Frame the cloud against the full viewport, independent of the caption.
+    const cameraZForAspect = (aspect: number) =>
+      Math.max(6.3, 5.4 / Math.max(0.45, aspect));
+    camera.position.z = cameraZForAspect(camera.aspect);
 
     // No WebGL (GPU disabled, sandboxed browser, old hardware): three.js
     // throws from the constructor. Fall back to a static layout instead of
@@ -571,6 +563,7 @@ export default function Brain3D({
     // Resize
     const onResize = () => {
       const r = mount.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       const aspect = r.width / r.height;
       camera.aspect = aspect;
       camera.position.z = cameraZForAspect(aspect);
@@ -580,14 +573,17 @@ export default function Brain3D({
     const ro = new ResizeObserver(onResize);
     ro.observe(mount);
 
+    const clearHover = () => {
+      hoveredHubIdxRef.current = null;
+      onHubHover(null);
+      onSubHover(null);
+      renderer.domElement.style.cursor = dragging ? "grabbing" : "grab";
+    };
     const onHover = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       // While the brain is being dragged, the hubs passing under the pointer are not hovered.
       if (dragging && travelled > slop) {
-        hoveredHubIdxRef.current = null;
-        onHubHover(null);
-        onSubHover(null);
-        renderer.domElement.style.cursor = "grabbing";
+        clearHover();
         return;
       }
       const hit = pick(e);
@@ -608,10 +604,7 @@ export default function Brain3D({
         }
         renderer.domElement.style.cursor = "pointer";
       } else {
-        hoveredHubIdxRef.current = null;
-        onHubHover(null);
-        onSubHover(null);
-        renderer.domElement.style.cursor = dragging ? "grabbing" : "grab";
+        clearHover();
       }
     };
     const onCanvasClick = (e: MouseEvent) => {
@@ -638,6 +631,7 @@ export default function Brain3D({
       }
     };
     renderer.domElement.addEventListener("pointermove", onHover);
+    renderer.domElement.addEventListener("pointerleave", clearHover);
     renderer.domElement.addEventListener("click", onCanvasClick);
     renderer.domElement.style.cursor = "grab";
 
@@ -743,6 +737,7 @@ export default function Brain3D({
       ro.disconnect();
       renderer.domElement.removeEventListener("pointerdown", onDown);
       renderer.domElement.removeEventListener("pointermove", onHover);
+      renderer.domElement.removeEventListener("pointerleave", clearHover);
       renderer.domElement.removeEventListener("click", onCanvasClick);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
@@ -766,10 +761,8 @@ export default function Brain3D({
   }, []);
 
   return (
-    <div
-      ref={mountRef}
-      style={{ position: "absolute", inset: 0, zIndex: 1, overflow: "hidden" }}
-    >
+    <div className="brain-frame">
+      <div ref={mountRef} className="brain-viewport" />
       {webglFailed && (
         <StaticFallback
           hubs={hubs}
@@ -862,6 +855,7 @@ function StaticFallback({
               fontFamily: "var(--font-sans)",
               textAlign: "center",
               minWidth: isMobile ? 88 : 110,
+              minHeight: 44,
               zIndex: 4,
               opacity: isActive ? 1 : 0.85,
               transition: "opacity 0.3s ease",
@@ -878,12 +872,6 @@ function StaticFallback({
                 boxShadow: `0 0 ${isActive ? 16 : 10}px ${ICE.accent}`,
               }}
             />
-            <div
-              className="detail-caption"
-              style={{ fontSize: isMobile ? 13 : 14, marginBottom: 3 }}
-            >
-              {cat.region}
-            </div>
             <div
               style={{
                 fontFamily: "var(--font-serif)",

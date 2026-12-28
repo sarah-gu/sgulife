@@ -111,6 +111,7 @@ export default function BrainPage({
 
   return (
     <div
+      className={route === "brain" ? "brain-home" : undefined}
       style={{
         position: "absolute",
         inset: 0,
@@ -133,18 +134,6 @@ export default function BrainPage({
             }}
           />
           <Grain />
-
-          <Brain3D
-            hubs={data.hubs}
-            subDots={data.subDots}
-            onHubHover={setHover}
-            onHubClick={onHubClick}
-            onSubHover={setHoveredSubId}
-            onSubClick={onSubClick}
-            activeHub={typeof hover === "number" ? hover : null}
-            hoveredSubId={hoveredSubId}
-            dreaming={dreaming}
-          />
 
           <button
             type="button"
@@ -188,7 +177,7 @@ export default function BrainPage({
                 color: ICE.mid,
               }}
             >
-              sgu-brain
+              sgu
             </span>
           </button>
 
@@ -255,189 +244,92 @@ export default function BrainPage({
           </div>
 
           <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: isMobile ? 52 : 64,
-              transform: "translateX(-50%)",
-              zIndex: 4,
-              textAlign: "center",
-              pointerEvents: "none",
-              opacity: dreaming ? 0.4 : hover === null ? 1 : 0.4,
-              transition: "opacity 0.4s ease",
-              width: "min(640px, calc(100vw - 32px))",
-            }}
+            className="brain-intro"
+            style={{ opacity: dreaming || hover !== null ? 0.4 : 1 }}
           >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: isMobile ? 10 : 14,
-                  fontFamily: "var(--font-serif)",
-                  fontSize: isMobile ? 26 : 38,
-                  lineHeight: 1.05,
-                  fontWeight: 300,
-                  color: ICE.hi,
-                  letterSpacing: -0.4,
-                  fontStyle: "italic",
-                }}
-              >
-                <span>hi, I&rsquo;m sarah gu</span>
-                <Image
-                  src="/sgu/sarahgu.jpg"
-                  alt="Sarah Gu"
-                  width={isMobile ? 38 : 52}
-                  height={isMobile ? 38 : 52}
-                  sizes="52px"
-                  style={{
-                    width: isMobile ? 38 : 52,
-                    height: isMobile ? 38 : 52,
-                    borderRadius: "50%",
-                    objectFit: "cover",
-                    border: "0.5px solid rgba(var(--accent-rgb),0.3)",
-                    boxShadow:
-                      "0 0 24px rgba(var(--accent-rgb),0.2), inset 0 0 0 1px rgba(220, 238, 255, 0.08)",
-                    flexShrink: 0,
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-sans)",
-                  fontSize: isMobile ? 12 : 13,
-                  lineHeight: 1.5,
-                  color: ICE.mid,
-                  fontWeight: 300,
-                  letterSpacing: 0.2,
-                  maxWidth: 560,
-                  margin: isMobile ? "8px auto 0" : "12px auto 0",
-                  textWrap: "balance",
-                }}
-              >
-                software engineer in san francisco. building something new.
-              </div>
-              {!isMobile && (
-                <div
-                  style={{
-                    marginTop: 18,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 16,
-                    opacity: 0.55,
-                  }}
-                >
-                  {[
-                    { src: "/sgu/columbia.svg", alt: "Columbia", h: 30, w: 39 },
-                    { src: "/sgu/neo.png", alt: "Neo", h: 18, w: 43 },
-                    { src: "/sgu/citadel-strip.png", alt: "Citadel Securities", h: 24, w: 49 },
-                    { src: "/sgu/microsoft.svg", alt: "Microsoft", h: 18, w: 84 },
-                    { src: "/sgu/meta.svg", alt: "Meta", h: 16, w: 79 },
-                    { src: "/sgu/mitre.svg", alt: "MITRE", h: 14, w: 49 },
-                  ].map((logo, i, arr) => (
-                    <span
-                      key={logo.alt}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 16,
-                      }}
-                    >
-                      <Image
-                        src={logo.src}
-                        alt={logo.alt}
-                        width={logo.w}
-                        height={logo.h}
-                        style={{
-                          height: logo.h,
-                          width: "auto",
-                          objectFit: "contain",
-                          filter: "var(--logo-filter)",
-                        }}
-                      />
-                      {i < arr.length - 1 && (
-                        <span
-                          style={{
-                            color: ICE.low,
-                            opacity: 0.5,
-                            fontSize: 10,
-                          }}
-                        >
-                          ·
-                        </span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {/* A phone has no caption under the brain, so the hint sits here. */}
-              {isMobile && (
-                <div
-                  style={{
-                    fontSize: 9,
-                    letterSpacing: 2.4,
-                    textTransform: "uppercase",
-                    color: ICE.low,
-                    marginTop: 10,
-                    fontWeight: 400,
-                  }}
-                >
-                  tap a glowing region
-                </div>
-              )}
-          </div>
-
-          {hover === null && !hoveredSub && !isMobile && (
             <div
-              key={dreaming ? "dreaming" : "default"}
               style={{
-                position: "absolute",
-                left: "50%",
-                bottom: 134,
-                transform: "translateX(-50%)",
-                zIndex: 3,
-                pointerEvents: "none",
-                fontSize: 10,
-                letterSpacing: 2.4,
-                textTransform: "uppercase",
-                color: ICE.low,
-                fontWeight: 400,
                 display: "flex",
                 alignItems: "center",
-                gap: 12,
-                textShadow: "var(--label-shadow)",
-                animation: "caption-fade 0.6s ease",
+                justifyContent: "center",
+                gap: isMobile ? 10 : 14,
+                fontFamily: "var(--font-serif)",
+                fontSize: isMobile ? 26 : 38,
+                lineHeight: 1.05,
+                fontWeight: 300,
+                color: ICE.hi,
+                letterSpacing: -0.4,
+                fontStyle: "italic",
               }}
             >
-              <span
+              <span>hi, I&rsquo;m sarah gu</span>
+              <Image
+                src="/sgu/sarahgu.jpg"
+                alt="Sarah Gu"
+                width={isMobile ? 38 : 52}
+                height={isMobile ? 38 : 52}
+                sizes="52px"
                 style={{
-                  width: 30,
-                  height: 0.5,
-                  background: ICE.hairline,
-                }}
-              />
-              {dreaming ? "dreaming" : "drag to rotate · click a dot"}
-              <span
-                style={{
-                  width: 30,
-                  height: 0.5,
-                  background: ICE.hairline,
+                  width: isMobile ? 38 : 52,
+                  height: isMobile ? 38 : 52,
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  border: "0.5px solid rgba(var(--accent-rgb),0.3)",
+                  boxShadow:
+                    "0 0 24px rgba(var(--accent-rgb),0.2), inset 0 0 0 1px rgba(220, 238, 255, 0.08)",
+                  flexShrink: 0,
                 }}
               />
             </div>
-          )}
+            <div
+              style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: isMobile ? 12 : 13,
+                lineHeight: 1.5,
+                color: ICE.mid,
+                fontWeight: 300,
+                letterSpacing: 0.2,
+                maxWidth: 560,
+                margin: isMobile ? "8px auto 0" : "12px auto 0",
+                textWrap: "balance",
+              }}
+            >
+              software engineer in san francisco.
+            </div>
+          </div>
 
-          {hover === "photos" ? (
-            <div className="brain-preview">
-              <div className="brain-preview-title">Photos</div>
-              <div>photos.sgu.life</div>
-            </div>
-          ) : hover !== null ? (
-            <HubPreview key={hover} hub={data.hubs[hover]} compact={isMobile} />
-          ) : hoveredSub && (
-            <SubPreview key={hoveredSub.id} sub={hoveredSub} details={data.details} />
-          )}
+          <div className="brain-scene">
+            <Brain3D
+              hubs={data.hubs}
+              subDots={data.subDots}
+              onHubHover={setHover}
+              onHubClick={onHubClick}
+              onSubHover={setHoveredSubId}
+              onSubClick={onSubClick}
+              activeHub={typeof hover === "number" ? hover : null}
+              hoveredSubId={hoveredSubId}
+              dreaming={dreaming}
+            />
+
+            {hover === "photos" ? (
+              <div className="brain-preview">
+                <div className="brain-preview-title">Photos</div>
+                <div>photos.sgu.life</div>
+              </div>
+            ) : hover !== null ? (
+              <HubPreview key={hover} hub={data.hubs[hover]} compact={isMobile} />
+            ) : hoveredSub && (
+              <SubPreview key={hoveredSub.id} sub={hoveredSub} details={data.details} />
+            )}
+          </div>
+
+          <p
+            className="brain-hint"
+            aria-hidden={dreaming || hover !== null || !!hoveredSub}
+          >
+            drag to rotate · <span className="mouse-action">click</span>
+            <span className="touch-action">tap</span> to explore
+          </p>
 
           <nav className="hub-nav" aria-label="Main">
             {data.hubs.map((hub, i) => (
@@ -492,7 +384,6 @@ function getTodayLabel() {
 function HubPreview({ hub, compact }: { hub: Hub; compact: boolean }) {
   return (
     <div className="brain-preview">
-      {!compact && <span className="detail-caption">{hub.region}</span>}
       <div className="brain-preview-title">{hub.label}</div>
       <div>
         {hub.stat}

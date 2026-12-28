@@ -192,22 +192,11 @@ function AboutView({ about }: { about: AboutDetail }) {
               lineHeight: 1.1,
               letterSpacing: -0.4,
               color: ICE.hi,
-              margin: "22px 0 6px",
+              margin: "22px 0 0",
             }}
           >
             {about.name}
           </h1>
-          <div
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: 16,
-              fontStyle: "italic",
-              color: "var(--body)",
-              letterSpacing: 0.1,
-            }}
-          >
-            {about.tagline}
-          </div>
           <div
             style={{
               marginTop: 10,
@@ -336,7 +325,7 @@ function ExperienceView({ items, schools, asOf }: { items: ExperienceItem[]; sch
 // ── Projects ────────────────────────────────────────────────────────────
 function ProjectsView({ items }: { items: ProjectItem[] }) {
   // The shelf lays out its own heading, at the foot of the space beside the panels.
-  return <ProjectShelf items={items} eyebrow={`${spellOut(items.length)} builds`} headline="Projects." />;
+  return <ProjectShelf items={items} eyebrow={`${spellOut(items.length)} projects`} headline="Projects." />;
 }
 
 // ── Travel ──────────────────────────────────────────────────────────────

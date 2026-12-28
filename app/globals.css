@@ -18,9 +18,7 @@
   --panel-rgb: 8, 14, 28;
   --glass-rgb: 12, 20, 36;
   --shadow: rgba(0, 0, 0, 0.5);
-  --logo-filter: brightness(0) invert(1);
   --link-opacity: 0.7;
-  --label-shadow: none;
 }
 
 :root[data-theme="light"] {
@@ -40,9 +38,7 @@
   --panel-rgb: 255, 255, 255;
   --glass-rgb: 255, 255, 255;
   --shadow: rgba(37, 71, 110, 0.14);
-  --logo-filter: brightness(0) invert(21%) sepia(20%) saturate(1400%) hue-rotate(171deg);
   --link-opacity: 1;
-  --label-shadow: 0 0 3px white, 0 0 6px white, 0 0 10px white;
 }
 
 /* Keep the additive WebGL scene intact. Only its canvas becomes blue ink. */
@@ -50,11 +46,71 @@
   filter: brightness(0) invert(22%) sepia(60%) saturate(1350%) hue-rotate(175deg);
 }
 
-/* Soften particles behind the introduction and logo row on short screens. */
-@media (min-width: 721px) {
-  [data-theme="light"] .brain-particles {
-    mask-image: linear-gradient(to bottom, transparent 55px, #0003 180px, black min(260px, 36vh));
-  }
+/* Keep space for the hint even when a hover preview hides it. */
+.brain-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding-bottom: max(clamp(8px, 4dvh, 32px), env(safe-area-inset-bottom));
+}
+
+.brain-intro {
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 4;
+  width: min(640px, 100% - 32px);
+  margin: clamp(48px, 8dvh, 64px) auto 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.brain-scene {
+  grid-area: 1 / 1;
+  position: relative;
+  min-height: 0;
+  margin-top: min(6dvh, 56px);
+}
+
+/* Only the frame stops above the hint. The canvas keeps its original scale. */
+.brain-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 12%, black 94%, transparent);
+}
+
+.brain-viewport {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 100dvh;
+  transform: translateY(-50%);
+}
+
+[data-theme="light"] .brain-frame {
+  mask-image: linear-gradient(transparent, #0003 12%, black 23%, black 94%, transparent);
+}
+
+.brain-hint {
+  grid-area: 2 / 1;
+  z-index: 3;
+  pointer-events: none;
+  margin: 8px 0 clamp(6px, 1.6dvh, 16px);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+  color: var(--muted);
+  transition: opacity 0.3s ease;
+}
+
+.brain-hint[aria-hidden="true"] { opacity: 0; }
+.brain-hint .touch-action { display: none; }
+
+@media (pointer: coarse) {
+  .brain-hint .mouse-action { display: none; }
+  .brain-hint .touch-action { display: inline; }
 }
 
 .brain-preview {
@@ -97,9 +153,8 @@
 }
 
 .hub-nav {
-  position: absolute;
-  bottom: max(32px, env(safe-area-inset-bottom));
-  inset-inline: 36px;
+  grid-area: 3 / 1;
+  margin-inline: 36px;
   z-index: 5;
   display: flex;
   column-gap: min(3vw, 36px);
@@ -126,10 +181,22 @@
   text-decoration-thickness: 1px;
 }
 
+/* On wide screens the gap between the link groups leaves room for the hint. */
+@media (min-width: 960px) {
+  .brain-hint {
+    grid-row: 3;
+    place-self: center;
+    margin: 0;
+  }
+}
+
 @media (max-width: 720px) {
+  .brain-home { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .brain-intro { margin-top: 52px; }
+  .brain-hint { margin-bottom: 6px; }
+
   .hub-nav {
-    bottom: max(8px, env(safe-area-inset-bottom));
-    inset-inline: clamp(6px, 50vw - 154px, 14px);
+    margin-inline: clamp(6px, 50vw - 154px, 14px);
     column-gap: clamp(0px, 2.5vw - 8px, 8px);
     font-size: clamp(11px, 3.2vw, 12px);
   }

@@ -171,14 +171,11 @@ function DetailHeader({
             boxShadow: `0 0 10px ${ICE.accent}`,
           }}
         />
-        <span
-          style={{
-            fontSize: 11,
-            color: "var(--muted)",
-            letterSpacing: 1,
-          }}
-        >
-          {hubLabel.toLowerCase()} · {hubRegion.toLowerCase()}
+        <span style={{ fontSize: 13, color: ICE.mid }}>
+          {hubLabel.toLowerCase()}
+          <span style={{ fontSize: 11, color: ICE.low }}>
+            {" · "}{hubRegion.toLowerCase()}
+          </span>
         </span>
       </div>
     </div>

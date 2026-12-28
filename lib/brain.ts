@@ -246,7 +246,6 @@ export type LinkRef = { label: string; href: string };
 export type AboutDetail = {
   photo: string;
   name: string;
-  tagline: string;
   paragraphs: string[];
   interests: string;
   contactCta: string;
