@@ -172,6 +172,14 @@
   .dots i { animation: none; opacity: 0.7; }
 }
 
+.notice {
+  padding: 4px 16px;
+  color: light-dark(#616167, #b8b8bd);
+  text-align: center;
+  text-wrap: balance;
+  font-size: 12px;
+  line-height: 1.35;
+}
 .composer { padding: 6px 12px calc(env(safe-area-inset-bottom) + 8px); background: var(--bg); }
 .field { display: flex; align-items: flex-end; gap: 6px; border: 1px solid var(--line); border-radius: 20px; padding: 3px 4px 3px 14px; background: var(--field); }
 .field textarea {

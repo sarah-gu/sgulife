@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# sgu.life
 
-## Getting Started
+Sarah Gu’s personal site uses the Next.js App Router, React, TypeScript, and Three.js. The home page renders the interactive brain in WebGL and falls back to a set of buttons when WebGL is unavailable.
 
-First, run the development server:
+## Local development
 
-```bash
+Use Node.js 24 and npm. From the project root, run
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). The portfolio works without credentials. For chat or analytics, copy `.env.example` to `.env.local` and configure only the services you use. Keep credentials and private text examples out of Git.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Updating the site
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Edit `data/brain-content.json` for the About page, experience timeline, projects, trips, and music. The first project and first job appear in the homepage previews. Keep slugs stable so shared links keep working.
+- Put images in `public/sgu/`. Paths in the content start with `/sgu/`.
+- Edit `data/books.json` and add corresponding covers in `public/books/`. The first book marked `reading` appears in the homepage readout.
+- Run `npm run sync:substack` to refresh the blog and its covers. Review changes to `data/blog-posts.json` and `public/sgu/blog/` before deploying.
+- Run `npm run gen:world-paths` after changing the map projection or source geography. This regenerates `lib/world-paths.generated.ts`.
 
-## Learn More
+## AI Twin
 
-To learn more about Next.js, take a look at the following resources:
+The chat is available at `/twin`. Requests to the root of `twin.sgu.life` use the same page. Set `ANTHROPIC_API_KEY` for replies. To enable both models in production, supply `TINKER_API_KEY` at build time and runtime. Development shows both models and expects a local fine-tuned model at `http://127.0.0.1:4478` when no Tinker key is set.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Keep the public facts in `lib/twin/personal.ts` dated. The prompts and example texts can influence replies, so use only material you are comfortable sharing.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` enables browser analytics. Separately, `POSTHOG_KEY` enables server-side chat and vote analytics. With that key configured, PostHog receives the recent message history, the model reply and a persistent visitor ID. The composer discloses this before visitors send a message.
 
-## Deploy on Vercel
+## Checks and production preview
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sh
+npm run lint
+npm test
+npm run build
+npm run test:build
+npm start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The first test suite checks chat limits, content links and images. The second inspects the generated HTML, so run it after a fresh build. Neither suite calls a live AI service.

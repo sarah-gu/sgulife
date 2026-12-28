@@ -3,7 +3,7 @@
 
 import "server-only";
 import { PostHog } from "posthog-node";
-import type { TwinTurn } from "./prompt";
+import type { TwinTurn } from "./history";
 
 const KEY = process.env.POSTHOG_KEY;
 const HOST = process.env.POSTHOG_HOST ?? "https://us.i.posthog.com";

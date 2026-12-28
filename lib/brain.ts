@@ -237,14 +237,8 @@ export function computeSubDotPositions(
   return out;
 }
 
-// ── Content types ───────────────────────────────────────────────────────
-export type Thread = { label: string; text: string };
-export type NeuronContent = {
-  headline: string;
-  summary: string;
-  threads: Thread[];
-  metric: { value: string; unit: string; sub: string };
-};
+const SMALL_NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+export const spellOut = (n: number) => SMALL_NUMBERS[n] ?? String(n);
 
 // ── Detail content (deep-dive views per hub) ────────────────────────────
 export type LinkRef = { label: string; href: string };
@@ -273,7 +267,7 @@ export type ExperienceItem = {
   dates: string;
   logo?: string; // a square image; the company's first letter stands in when there is none
   blurb: string;
-  details: string;
+  details?: string;
   spans: MonthSpan[]; // when the role ran, most recent first; more than one for a role returned to
 };
 
@@ -356,7 +350,6 @@ export type NowContent = { music: NowMusic; reading?: NowReading };
 // ── The full payload ────────────────────────────────────────────────────
 export type BrainData = {
   hubs: Hub[];
-  neurons: Record<HubId, NeuronContent>;
   details: DetailContent;
   subDots: SubDot[];
   now: NowContent;

@@ -118,12 +118,6 @@ export default function TwinSwitch({ game }: { game: boolean }) {
                       {l} = {WHAT[order[i]]}{voted === l ? " (ur pick)" : ""}
                     </p>
                   ))}
-                  {/* Inkling 2 Mini is 26B parameters, per Tinker's model list. Anthropic does not publish Sonnet's
-                      size; the range is two outside estimates for Claude 3.5 Sonnet (about 175B in Microsoft's MEDEC
-                      paper, about 400B from Epoch AI), which is 7 to 15 times 26B. */}
-                  <p style={{ margin: "2px 0 6px", color: "light-dark(#6e6e73, #b8b8bd)", fontSize: 12.5 }}>
-                    fun fact inkling 2 mini is only 26B parameters. anthropic doesnt say how big sonnet is but outside guesses for an older sonnet were 175B to 400B, so like 7 to 15x bigger
-                  </p>
                   <button onClick={() => setChanging(true)} style={{ ...chip, padding: "4px 0 0", color: "#0a84ff", fontWeight: 400 }}>wait i wanna change my vote</button>
                 </>
               ) : (

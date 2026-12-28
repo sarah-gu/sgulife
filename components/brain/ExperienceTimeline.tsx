@@ -175,8 +175,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-name { font-family: var(--font-serif); font-size: 30px; line-height: 1.08; letter-spacing: -0.2px; color: ${ICE.hi}; }
         .xt-sub { margin-top: 7px; font-size: 14px; line-height: 1.45; color: var(--heading); }
         .xt-sub span { color: var(--muted); }
-        .xt-dates { margin-top: 10px; font: 500 10.5px/1.4 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.2px; text-transform: uppercase;
-          color: ${ICE.accent}; opacity: 0.75; }
+        .xt-dates { margin-top: 10px; font-size: 17px; }
         .xt-text { margin: 5px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.65; color: var(--body); text-wrap: pretty; }
 
         /* The phone's list. The rail runs down behind the logos, which are its stops: each row and
@@ -383,8 +382,8 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
                           {item.role}
                           {item.blurb && <span> · {item.blurb}</span>}
                         </div>
-                        <div className="xt-dates">{item.dates}</div>
-                        <p className="xt-text">{item.details}</p>
+                        <div className="detail-caption xt-dates">{item.dates}</div>
+                        {item.details && <p className="xt-text">{item.details}</p>}
                       </div>
                     )}
                   </div>
@@ -404,10 +403,10 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
               {shown.role}
               {shown.blurb && <span> · {shown.blurb}</span>}
             </div>
-            <div className="xt-dates">{shown.dates}</div>
+            <div className="detail-caption xt-dates">{shown.dates}</div>
           </div>
         </div>
-        <p className="xt-text">{shown.details}</p>
+        {shown.details && <p className="xt-text">{shown.details}</p>}
       </div>
     </div>
   );

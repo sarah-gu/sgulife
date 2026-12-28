@@ -116,7 +116,7 @@ function Row({
           opacity: 0.75,
           flex: "0 0 14px",
           marginTop: 2,
-          fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
+          fontFamily: "var(--font-serif)",
         }}
       >
         {glyph}
@@ -148,15 +148,7 @@ function Row({
         >
           <span>{sub}</span>
           {tag && (
-            <span
-              style={{
-                color: ICE.low,
-                fontSize: 10,
-                letterSpacing: 1.4,
-                textTransform: "uppercase",
-                fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
-              }}
-            >
+            <span className="detail-caption" style={{ fontSize: 14 }}>
               · {tag}
             </span>
           )}

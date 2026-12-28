@@ -9,6 +9,7 @@
 import "server-only"; // the build fails if this module is ever pulled into browser code
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { TwinTurn } from "./history";
 import { PERSONAL } from "./personal";
 
 const INSTRUCTIONS = `You are the texting twin on Sarah Gu's website: an AI that replies the way Sarah texts.
@@ -46,7 +47,7 @@ const FACTS = `What you know about Sarah (all of it is public on her site):
 - Columbia University, B.S. Computer Science, class of 2024.
 - Before that: full stack at Citadel Securities for nearly two years. Earlier: Phia (data engineering), Vivid (growth engineer at a 3-person startup), Microsoft (Azure monitoring), Facebook University iOS, three summers at MITRE.
 - Projects: Senior Scramble (Columbia's 2024 senior dating site, 700+ users), Fishbowl online, a Brooklyn Half tracker for her running crew, and hackathon wins with Goji Health, Graze Pro and CoronaVoice.
-- Travel: recently Japan (skiing in Niseko, Tokyo), Hong Kong and China to see family. Walked the Camino de Santiago solo for 30 days in 2023.
+- Travel: recently Japan (skiing in Niseko, Tokyo), Hong Kong and China to see family. Walked the Camino de Santiago for 30 days in 2023, the last two weeks solo.
 - Usually has a camera with her, currently a Fujifilm X-T50. She runs.
 - Always open to meeting new people to build with, and happy to get coffee.
 - She has been writing a bit more lately, on her Substack: https://substack.com/home/post/p-225698376 . If it comes up, say only that she's been writing a bit more. Don't summarize or explain what the posts say; if someone asks what it's about, tell them to just read it, then ask them something (do they write, what they've been reading).`;
@@ -101,8 +102,6 @@ For anything about your life that isn't in the list above, keep it vague or ask 
 export function twinFinetuneSystem(month: string): string {
   return [`You are Sarah, texting Maya (a friend) one on one. It is ${month}.`, FACTS, PERSONAL, FINETUNE_GROUNDING].join("\n\n");
 }
-
-export type TwinTurn = { from: "visitor" | "sarah"; text: string };
 
 /** The conversation as one transcript, in the same shape the prompt was evaluated with. */
 export function twinUserMessage(turns: TwinTurn[]): string {

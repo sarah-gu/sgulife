@@ -90,7 +90,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
         .pj-award { max-width: 100%; padding: 5px 10px; border-radius: 999px; background: light-dark(#fff7e6, rgba(8,14,28,0.78)); border: 0.5px solid rgba(220,200,140,0.45);
           color: light-dark(#805718, rgba(255,240,200,0.92)); font-size: 10.5px; letter-spacing: 0.3px; font-weight: 500; }
         .pj-desc { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--body); text-wrap: pretty; }
-        .pj-host { font: 500 10.5px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.2px; text-transform: uppercase; color: ${ICE.accent}; opacity: 0.7; }
+        .pj-host { max-width: 100%; overflow-wrap: anywhere; }
         .pj-heading { transition: opacity 0.25s ease; }
         .pj-h1 { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: clamp(40px, 4.2vw, 60px); line-height: 1.04;
           letter-spacing: -0.8px; color: ${ICE.hi}; text-wrap: balance; }
@@ -130,7 +130,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
           .pj-name { font-size: 21px; }
           .pj-award { display: none; }
           .pj-desc { font-size: 12.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-          .pj-host { font-size: 9.5px; }
+          .pj-host { font-size: 14px; }
           .pj-row { flex: 1 1 auto; min-height: 0; gap: 12px; padding: 6px var(--pj-edge) 16px; }
           .pj-label b { font-size: 20px; }
           .pj-label i { font-size: 13.5px; }
@@ -151,7 +151,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
                 </div>
                 {shown.award && <div className="pj-award">{shown.award}</div>}
                 <p className="pj-desc">{shown.description}</p>
-                {host && <div className="pj-host">{host}</div>}
+                {host && <div className="detail-caption pj-host">{host}</div>}
               </div>
             </div>
           )}
@@ -181,8 +181,7 @@ export default function ProjectShelf({ items, eyebrow, headline }: Props) {
             <Panel
               key={project.slug}
               {...link}
-              className="pj-panel"
-              data-slug={project.slug}
+              className={i === linked ? "pj-panel hd-pulse" : "pj-panel"}
               data-on={i === active}
               draggable={false}
               aria-label={`${project.name}. ${project.description}`}

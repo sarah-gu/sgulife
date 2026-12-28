@@ -3,13 +3,14 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import PhotoStrip from "./PhotoStrip";
 import { DetailLayout, HubTitle } from "./DetailLayout";
 import BlogCarousel from "./BlogCarousel";
 import ExperienceTimeline from "./ExperienceTimeline";
 import ProjectShelf from "./ProjectShelf";
 import {
   ICE,
+  spellOut,
   type BlogDetail,
   type DetailContent,
   type ExperienceItem,
@@ -36,22 +37,6 @@ const TravelMap = dynamic(() => import("./TravelMap"), {
   ),
 });
 
-const PhotoStrip = dynamic(() => import("./PhotoStrip"), { ssr: false });
-
-const SPELL = [
-  "zero",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-  "nine",
-];
-const spellOut = (n: number) => (n < 10 ? SPELL[n] : String(n));
-
 type Props = {
   hubId: HubId;
   hubLabel: string;
@@ -74,22 +59,6 @@ export default function NeuronDetail({
   const idx = hubs.findIndex((h) => h.id === hubId);
   const prev = idx >= 0 ? hubs[(idx - 1 + hubs.length) % hubs.length] : null;
   const next = idx >= 0 ? hubs[(idx + 1) % hubs.length] : null;
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const hash = window.location.hash.replace(/^#/, "");
-    if (!hash) return;
-    const handle = window.setTimeout(() => {
-      const el = document.querySelector<HTMLElement>(
-        `[data-slug="${CSS.escape(hash)}"]`,
-      );
-      if (!el) return;
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("hd-pulse");
-      window.setTimeout(() => el.classList.remove("hd-pulse"), 1600);
-    }, 320);
-    return () => window.clearTimeout(handle);
-  }, [hubId]);
 
   return (
     <DetailLayout hubId={hubId} hubLabel={hubLabel} hubRegion={hubRegion} onBack={onBack}>
@@ -359,7 +328,7 @@ function ExperienceView({ items, schools, asOf }: { items: ExperienceItem[]; sch
       schools={schools}
       asOf={asOf}
       eyebrow={`${spellOut(items.length)} roles`}
-      headline="Past roles."
+      headline="Experience."
     />
   );
 }

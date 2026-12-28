@@ -9,7 +9,8 @@ import { tmpdir } from "node:os";
 import Anthropic from "@anthropic-ai/sdk";
 import { after } from "next/server";
 import { flushExchanges, recordExchange, recordVote } from "@/lib/twin/observe";
-import { twinFinetuneSystem, twinSystemPrompt, twinUserMessage, type TwinTurn } from "@/lib/twin/prompt";
+import { twinFinetuneSystem, twinSystemPrompt, twinUserMessage } from "@/lib/twin/prompt";
+import { MAX_BODY_BYTES, MAX_TURNS, MAX_TEXT_CHARS, MAX_TOTAL_CHARS, type TwinTurn } from "@/lib/twin/history";
 
 export const runtime = "nodejs";
 export const maxDuration = 30; // seconds; a stuck upstream call can't hold a function open longer
@@ -17,10 +18,6 @@ export const maxDuration = 30; // seconds; a stuck upstream call can't hold a fu
 const MODEL = process.env.TWIN_MODEL ?? "claude-sonnet-5-5";
 
 // Every limit here bounds what one request, or one visitor, can cost.
-const MAX_BODY_BYTES = 16_000;
-const MAX_TURNS = 30; // texts of conversation sent to the model
-const MAX_TEXT_CHARS = 300; // per text, matching the input field
-const MAX_TOTAL_CHARS = 5_000; // whole conversation
 const MAX_REPLY_TEXTS = 5;
 const MAX_REPLY_CHARS = 300;
 const PER_MINUTE = 10; // per address

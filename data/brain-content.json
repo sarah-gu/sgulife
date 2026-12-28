@@ -1,6 +1,4 @@
 {
-  "_doc": "Personal landing page content for sgu.life - synthesized from sgu-eight.vercel.app.",
-
   "now": {
     "music": {
       "title": "out of nowhere",
@@ -10,104 +8,13 @@
   },
 
   "hubs": {
-    "projects": {
-      "stat": "13 builds",
-      "recent": "Twin"
-    },
     "about": {
       "stat": "Columbia '24",
       "recent": "Building · SF"
     },
-    "experience": {
-      "stat": "Nine roles",
-      "recent": "Tradewind"
-    },
     "travel": {
-      "stat": "Asia loop",
+      "stat": "Recent trips",
       "recent": "Japan · HK · China"
-    }
-  },
-
-  "neurons": {
-    "projects": {
-      "headline": "Hackathon wins, side bets, and one Senior Scramble.",
-      "summary": "Ten projects across hackathons, school, and weekends. Most recent: a Brooklyn Half tracker for my running crew.",
-      "threads": [
-        {
-          "label": "Award-winning",
-          "text": "Goji Health (Columbia VC, $15K) · Graze Pro (TreeHacks 2023, 1000+ participants) · CoronaVoice (EarthxHack 2020, 800+ participants)."
-        },
-        {
-          "label": "Most-used",
-          "text": "Senior Scramble - Columbia's 2024 senior dating site. 700+ users, hundreds of hours logged, all in two weeks."
-        },
-        {
-          "label": "First love",
-          "text": "Fishbowl online - brought the party game to the internet during COVID with vanilla HTML/CSS/JS so my friends could keep playing."
-        }
-      ],
-      "metric": { "value": "10", "unit": "builds", "sub": "3 hackathon wins" }
-    },
-    "about": {
-      "headline": "Software engineer and builder. ☺︎",
-      "summary": "I'm a software engineer in San Francisco. Graduated Columbia in 2024, spent nearly two years at Citadel Securities, and left this April to start working on something new.",
-      "threads": [
-        {
-          "label": "Now",
-          "text": "Building something new in San Francisco. Left Citadel Securities in April 2026 to do it."
-        },
-        {
-          "label": "Education",
-          "text": "Columbia University, B.S. Computer Science, School of Engineering and Applied Science."
-        },
-        {
-          "label": "Looking for",
-          "text": "New people to build with. Always open to a coffee - please reach out."
-        }
-      ],
-      "metric": { "value": "SF", "unit": "based", "sub": "open to coffee" }
-    },
-    "experience": {
-      "headline": "Past Roles.",
-      "summary": "Full-stack at Citadel Securities, then left this April to start something new. Prev at Phia, Vivid, Microsoft, Meta, MITRE.",
-      "threads": [
-        {
-          "label": "Now",
-          "text": "Building something new - San Francisco, since April 2026."
-        },
-        {
-          "label": "Pre-seed bets",
-          "text": "Phia (data engineering, Phoebe Gates & Sophia Kianni's secondhand e-commerce) and Vivid (growth engineer at a 3-person Figma-to-code startup)."
-        },
-        {
-          "label": "Big tech & defense",
-          "text": "Microsoft (Azure monitoring), Facebook University iOS (2021), and three summers at MITRE (computer vision, BERT adversarial attacks, EEG-to-text)."
-        }
-      ],
-      "metric": { "value": "7", "unit": "roles", "sub": "2018 → now" }
-    },
-    "travel": {
-      "headline": "Most recently: Japan, Hong Kong, China.",
-      "summary": "Latest was Asia - Niseko skiing, a few days in Tokyo, Hong Kong, then home in China to see family.",
-      "threads": [
-        {
-          "label": "Latest",
-          "text": "Japan · Hong Kong · China - Niseko powder, Tokyo, then time with family back in China."
-        },
-        {
-          "label": "Pilgrimage",
-          "text": "Camino de Santiago, a 30 day solo backpacking trip across Spain in 2023."
-        },
-        {
-          "label": "Photography",
-          "text": "I usually have a camera with me. Currently a Fujifilm X-T50."
-        }
-      ],
-      "metric": {
-        "value": "-",
-        "unit": "countries visited",
-        "sub": "and counting"
-      }
     }
   },
 
@@ -117,10 +24,10 @@
       "name": "Sarah Gu",
       "tagline": "software engineer and builder ☺︎",
       "paragraphs": [
-        "I'm a software engineer in San Francisco. I graduated from Columbia in 2024 and worked at Citadel Securities until April 2026, when I left to start something new.",
-        "Before that I interned at Phia, Vivid, Microsoft and Meta, and spent three summers at MITRE doing machine learning work."
+        "I graduated from Columbia in 2024 and joined the credit trading team at Citadel Securities. In April 2026, I left to start a company in San Francisco.",
+        "In college I worked at Phia, Vivid, Microsoft and Meta. I also spent three summers at MITRE working on machine learning projects."
       ],
-      "interests": "Outside of work I'm usually running, doing pilates, trying a new food spot, or taking photos with my camera.",
+      "interests": "Lately I’ve been training for a half marathon, doing Pilates, and taking my Fuji everywhere.",
       "contactCta": "Send me a note",
       "links": [
         {
@@ -136,14 +43,13 @@
 
     "experience": [
       {
-        "slug": "tradewind",
-        "company": "Tradewind",
+        "slug": "stealth-startup",
+        "company": "Stealth Startup",
         "role": "Cofounder",
         "dates": "April 2026 → present",
         "spans": [{ "from": "2026-04", "label": "Apr 2026 to now" }],
-        "logo": "/sgu/logos/tradewind.png",
-        "blurb": "Backed by Neo (2026 residency cohort). San Francisco.",
-        "details": "Cofounder and CTO of Tradewind, a revenue engine for home-services businesses. Scaled to 5-figure ARR in two months, backed by Neo."
+        "blurb": "Backed by Neo.",
+        "details": "I went through the Neo Residency in 2026."
       },
       {
         "slug": "citadel-securities",
@@ -156,7 +62,7 @@
         ],
         "logo": "/sgu/logos/citadel.png",
         "blurb": "Market-making firm.",
-        "details": "Options desk intern in summer 2023, then full-time on the credit market-making team. Architected execution and messaging workflows for the launch of a new Portfolio Trades business line, built connectivity to new trading venues that doubled inbound electronic trade flow, and deployed the firm's first business-facing AI use case."
+        "details": "I interned on the options desk and came back full time on the credit trading team. I helped launch portfolio trading and connected us to new venues that doubled our electronic trade flow. I also shipped the firm’s first AI tool for the business team."
       },
       {
         "slug": "phia",
@@ -166,7 +72,7 @@
         "spans": [{ "from": "2024-01", "to": "2024-05", "label": "Spring 2024, part-time" }],
         "logo": "/sgu/logos/phia.png",
         "blurb": "Pre-seed secondhand e-commerce startup led by Phoebe Gates and Sophia Kianni.",
-        "details": "Built the pipeline tracking purchases through UTM parameters on affiliate links, scraping 5+ partner networks into BigQuery on a daily GCP cron job. Owned the Amplitude dashboard, instrumenting 30+ metrics including DAU/MAU, average order value and retention."
+        "details": "I tracked purchases across at least five affiliate networks so we could see which links led to sales. I built the daily import into BigQuery and an Amplitude dashboard to track retention, order size and usage."
       },
       {
         "slug": "vivid",
@@ -176,7 +82,7 @@
         "spans": [{ "from": "2023-01", "to": "2023-05", "label": "Spring 2023" }],
         "logo": "/sgu/logos/vivid.png",
         "blurb": "Three-person pre-seed startup turning Figma designs into frontend code.",
-        "details": "Ran the onboarding workflow, building an internal AI tool that links React components to their Figma designs. Designed and shipped the UX in React, TypeScript and Tailwind, and joined client meetings, investor updates and customer-validation calls."
+        "details": "I built a tool that matched React components to their Figma designs. I ran onboarding and built the interface in React, TypeScript and Tailwind."
       },
       {
         "slug": "microsoft",
@@ -186,7 +92,7 @@
         "spans": [{ "from": "2022-06", "to": "2022-08", "label": "Summer 2022" }],
         "logo": "/sgu/logos/microsoft.png",
         "blurb": "Azure App Services monitoring team.",
-        "details": "Built a monitoring pipeline for Azure App Services that logged 30x as many metrics, streaming logs from 2,500+ cloud servers through 4+ Azure platforms into a Kusto database. Tracked every App Service server in production once deployed."
+        "details": "I built a pipeline that streamed logs from over 2,500 Azure servers into Kusto. We could track 30 times as many metrics and see every App Service server in production."
       },
       {
         "slug": "meta",
@@ -196,7 +102,7 @@
         "spans": [{ "from": "2021-06", "to": "2021-08", "label": "Summer 2021" }],
         "logo": "/sgu/logos/meta.png",
         "blurb": "Facebook University, Meta's program for early-career engineers.",
-        "details": "Independently built an iOS app in Objective-C for sharing and transcribing notes, using Apple's Core ML to convert handwriting in photos to text."
+        "details": "I built an iPhone app that turned photos of handwritten notes into text you could share. I wrote it in Objective-C and used Core ML for handwriting recognition."
       },
       {
         "slug": "columbia-cv-lab",
@@ -209,7 +115,7 @@
         ],
         "logo": "/sgu/logos/columbia.png",
         "blurb": "Advised by Professor Carl Vondrick.",
-        "details": "Fine-tuned CLIP on a novel 100,000+ image-timestamp dataset scraped from EarthCam, designing an architecture to time-date images by embedding and classifying patches in latent space."
+        "details": "Can you tell when a photo was taken just by looking at it? I collected over 100,000 timestamped images from EarthCam and fine-tuned CLIP to estimate the date from patches of each image."
       },
       {
         "slug": "mitre",
@@ -223,7 +129,7 @@
         ],
         "logo": "/sgu/logos/mitre.png",
         "blurb": "Federally funded R&D center.",
-        "details": "Designed neural networks reading denoised EEG data for a pipeline decoding brainwaves into text (2018). Showed that BERT leaks training data under an adversarial attack, exposing up to 70% of it across 15+ white-box tests (2019). Implemented 10+ infrared detection networks in PyTorch and TensorFlow, reaching 93% accuracy and exceeding the client's requirement (2020)."
+        "details": "I spent my first summer working on turning EEG signals into text. The next summer I studied how much training data BERT could reveal. In my third summer I built infrared detection models that reached 93% accuracy."
       },
       {
         "slug": "chick-fil-a",
@@ -232,8 +138,7 @@
         "dates": "Summer 2017",
         "spans": [{ "from": "2017-06", "to": "2017-08", "label": "2017" }],
         "logo": "/sgu/logos/chick-fil-a.png",
-        "blurb": "",
-        "details": "Worked here during the summer of 2017."
+        "blurb": ""
       }
     ],
 
@@ -248,7 +153,7 @@
         "name": "Twin",
         "image": "/sgu/twin.png",
         "focus": "41% 50%",
-        "description": "Text an AI version of me. There are two, Claude with a long prompt and a small model fine-tuned on my iMessages, and you vote on which one sounds more like me.",
+        "description": "I made two AI versions of myself. One uses Claude with a long prompt. I trained the other on my iMessages. Text them both and vote on which sounds more like me.",
         "link": "https://twin.sgu.life"
       },
       {
@@ -256,21 +161,21 @@
         "name": "SGU Photos",
         "image": "/sgu/sgu-photos.png",
         "focus": "92% 50%",
-        "description": "My favorite shots from learning to take photos, all taken on my Fujifilm X-T50. Next.js, Postgres and Vercel Blob.",
+        "description": "My favorite photos so far, all shot on my Fujifilm X-T50.",
         "link": "https://photos.sgu.life"
       },
       {
         "slug": "perch",
         "name": "Perch",
         "image": "/sgu/perch.png",
-        "description": "Compare apartments by how close each one is to the things you care about. You describe what matters to you, and it maps the distances.",
+        "description": "Tell Perch where you spend your time and it’ll show you which apartments are closest.",
         "link": "https://getperch.xyz/map"
       },
       {
         "slug": "speedster",
         "name": "Speedster",
         "image": "/sgu/speedster.png",
-        "description": "A live tracker I built for my crew running the Brooklyn Half. It has pace cards grouped by wave, each runner's status on the course and a course elevation chart. Built with Next.js.",
+        "description": "I built this to follow my friends during the Brooklyn Half. You can see who’s in each wave, their pace and the hills they still have to run.",
         "link": "https://speedster-three.vercel.app/"
       },
       {
@@ -278,7 +183,7 @@
         "name": "Goji Health",
         "image": "/sgu/goji.png",
         "award": "Won $15K at the Columbia Venture Competition",
-        "description": "A startup that predicts demand for healthcare supply-chain services, validated through interviews with hospital supply-chain directors around the country.",
+        "description": "We interviewed hospital supply chain directors across the country and built a tool to predict demand for their services.",
         "link": "https://github.com/sarah-gu/dumpling"
       },
       {
@@ -286,7 +191,7 @@
         "name": "Senior Scramble",
         "image": "/sgu/seniorscramble.png",
         "award": "700+ active users in 1 month",
-        "description": "I built the site for Columbia's 2024 Senior Scramble. It had 700+ users and hundreds of hours logged within two weeks. React, Prisma, AWS and PostgreSQL.",
+        "description": "I built Columbia’s Senior Scramble site for the class of 2024. People spent hundreds of hours on it in the first two weeks.",
         "link": "https://senior-scramble.vercel.app/"
       },
       {
@@ -343,7 +248,7 @@
     ],
 
     "travel": {
-      "headline": "Past trips!",
+      "headline": "Travel.",
       "home": "United States of America",
       "visited": [
         { "name": "Canada", "year": 2025 },

@@ -83,6 +83,8 @@ export function DetailLayout({
           scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
         }
         aria-label="Back to top"
+        disabled={!showTop}
+        aria-hidden={!showTop}
         style={{
           position: "fixed",
           right: 24,

@@ -1,13 +1,11 @@
 import {
   HUBS_BASE,
-  postDay,
+  spellOut,
   tripSlug,
   type BlogDetail,
   type BlogPost,
   type BrainData,
   type Hub,
-  type HubId,
-  type NeuronContent,
   type NowContent,
   type SubDot,
   type DetailContent,
@@ -20,10 +18,8 @@ import blogPosts from "@/data/blog-posts.json";
 
 // The blog hub is built from the synced Substack posts (data/blog-posts.json, written by
 // `npm run sync:substack`); the content file holds only its headline.
-type WrittenHubId = Exclude<HubId, "blog">;
 type RawContent = {
-  hubs: Record<WrittenHubId, { stat: string; recent: string }>;
-  neurons: Record<WrittenHubId, NeuronContent>;
+  hubs: Record<"about" | "travel", { stat: string; recent: string }>;
   details: Omit<DetailContent, "blog" | "asOf"> & { blog: Pick<BlogDetail, "headline"> };
   now: Pick<NowContent, "music">;
 };
@@ -109,7 +105,7 @@ function pngAspect(image: string): number | undefined {
 }
 
 export function loadBrainData(): BrainData {
-  const c = content as unknown as RawContent;
+  const c: RawContent = content;
 
   const reading = books.find((book) => book.status === "reading");
   const posts = blogPosts.posts as BlogPost[];
@@ -121,30 +117,16 @@ export function loadBrainData(): BrainData {
     blog: { ...c.details.blog, home: blogPosts.home, posts },
   };
 
-  const hubs: Hub[] = HUBS_BASE.map((b) =>
-    b.id === "blog"
-      ? { ...b, stat: postCount, recent: posts[0]?.title ?? "" }
-      : { ...b, stat: c.hubs[b.id].stat, recent: c.hubs[b.id].recent },
-  );
-
-  const visitedCount = c.details.travel.visited.length;
-  const neurons: BrainData["neurons"] = {
-    ...c.neurons,
-    travel: {
-      ...c.neurons.travel,
-      metric: { ...c.neurons.travel.metric, value: String(visitedCount) },
-    },
-    blog: {
-      headline: details.blog.headline,
-      summary: "",
-      threads: posts.slice(0, 3).map((p) => ({ label: postDay(p.date), text: p.title })),
-      metric: { value: String(posts.length), unit: "posts", sub: "on Substack" },
-    },
+  const summaries = {
+    ...c.hubs,
+    projects: { stat: `${spellOut(details.projects.length)} builds`, recent: details.projects[0]?.name ?? "" },
+    experience: { stat: `${spellOut(details.experience.length)} roles`, recent: details.experience[0]?.company ?? "" },
+    blog: { stat: postCount, recent: posts[0]?.title ?? "" },
   };
+  const hubs: Hub[] = HUBS_BASE.map((hub) => ({ ...hub, ...summaries[hub.id] }));
 
   return {
     hubs,
-    neurons,
     details,
     subDots: buildSubDots(details),
     now: {

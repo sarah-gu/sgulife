@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { ICE, tripSlug, type TravelPhoto } from "@/lib/brain";
+import { useHash } from "./use-hash";
 
 type Props = {
   photos: TravelPhoto[];
@@ -11,17 +12,20 @@ type Props = {
 type Group = { trip: string; photos: TravelPhoto[] };
 
 export default function PhotoStrip({ photos }: Props) {
+  const hash = useHash();
+  const target = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (hash) target.current?.scrollIntoView({ block: "center", inline: "center" });
+  }, [hash]);
+
   const groups = useMemo<Group[]>(() => {
-    const order: string[] = [];
     const map = new Map<string, TravelPhoto[]>();
     for (const p of photos) {
-      if (!map.has(p.trip)) {
-        map.set(p.trip, []);
-        order.push(p.trip);
-      }
-      map.get(p.trip)!.push(p);
+      const group = map.get(p.trip);
+      if (group) group.push(p);
+      else map.set(p.trip, [p]);
     }
-    return order.map((trip) => ({ trip, photos: map.get(trip)! }));
+    return Array.from(map, ([trip, photos]) => ({ trip, photos }));
   }, [photos]);
 
   return (
@@ -69,7 +73,7 @@ export default function PhotoStrip({ photos }: Props) {
             letterSpacing: -0.1,
           }}
         >
-          From the road
+          Photos
         </div>
         <div
           style={{
@@ -79,7 +83,7 @@ export default function PhotoStrip({ photos }: Props) {
             color: "var(--muted)",
           }}
         >
-          {photos.length} photos
+          {photos.length}
         </div>
       </div>
 
@@ -115,6 +119,7 @@ export default function PhotoStrip({ photos }: Props) {
                 key={p.src}
                 photo={p}
                 slug={pi === 0 ? tripSlug(g.trip) : undefined}
+                ref={pi === 0 && tripSlug(g.trip) === hash ? target : undefined}
               />
             ))}
           </Fragment>
@@ -124,11 +129,16 @@ export default function PhotoStrip({ photos }: Props) {
   );
 }
 
-function PhotoCard({ photo, slug }: { photo: TravelPhoto; slug?: string }) {
+function PhotoCard({ photo, slug, ref }: {
+  photo: TravelPhoto;
+  slug?: string;
+  ref?: React.Ref<HTMLElement>;
+}) {
   return (
     <figure
-      className="ps-card"
-      data-slug={slug}
+      id={slug}
+      ref={ref}
+      className={ref ? "ps-card hd-pulse" : "ps-card"}
       style={{
         margin: 0,
         flex: "0 0 auto",
@@ -159,17 +169,7 @@ function PhotoCard({ photo, slug }: { photo: TravelPhoto; slug?: string }) {
         />
       </div>
       <figcaption style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <span
-          style={{
-            fontSize: 9.5,
-            letterSpacing: 1.4,
-            textTransform: "uppercase",
-            color: ICE.accent,
-            fontFamily: "ui-monospace, monospace",
-          }}
-        >
-          {photo.trip}
-        </span>
+        <span className="detail-caption" style={{ fontSize: 14 }}>{photo.trip}</span>
         <span
           style={{
             fontFamily: "var(--font-serif)",

@@ -34,20 +34,15 @@ type Props = {
     parentId: string;
     parentIdx: number;
   }) => void;
-  onSubScreenUpdate?: (
-    positions: Array<{ id: string; x: number; y: number; z: number }>,
-  ) => void;
   activeHub: number | null;
-  expandedHub: number | null;
   hoveredSubId: string | null;
   dreaming?: boolean;
 };
 
-type HubScreen = { x: number; y: number; z: number; idx: number };
-
 // A press that travels further than this is a drag, and letting go of it is not a click. A finger
 // wanders more than a mouse during a tap, so it gets more room.
 const DRAG_SLOP = { mouse: 5, touch: 10 };
+const TAP_SIZE = 44; // CSS pixels, independent of camera depth and pixel ratio
 
 export default function Brain3D({
   hubs,
@@ -56,9 +51,7 @@ export default function Brain3D({
   onHubClick,
   onSubHover,
   onSubClick,
-  onSubScreenUpdate,
   activeHub,
-  expandedHub,
   hoveredSubId,
   dreaming = false,
 }: Props) {
@@ -66,13 +59,12 @@ export default function Brain3D({
   const activeHubRef = useRef<number | null>(null);
   const hoveredHubIdxRef = useRef<number | null>(null);
   const hoveredSubIdRef = useRef<string | null>(null);
-  const onSubScreenUpdateRef = useRef(onSubScreenUpdate);
   const dreamRef = useRef<{ active: boolean; startedAt: number | null }>({
     active: false,
     startedAt: null,
   });
   const [webglFailed, setWebglFailed] = useState(false);
-  const [hubScreen, setHubScreen] = useState<HubScreen[]>([]);
+  const [ready, setReady] = useState(false);
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -82,10 +74,6 @@ export default function Brain3D({
   useEffect(() => {
     hoveredSubIdRef.current = hoveredSubId;
   }, [hoveredSubId]);
-
-  useEffect(() => {
-    onSubScreenUpdateRef.current = onSubScreenUpdate;
-  }, [onSubScreenUpdate]);
 
   useEffect(() => {
     if (dreaming && !dreamRef.current.active) {
@@ -497,6 +485,40 @@ export default function Brain3D({
     tilt.add(subLineGroup);
     tilt.add(subGroup);
 
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const pickables = [...hubMeshes, ...subMeshes];
+
+    const pick = (e: MouseEvent, touch = false) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Resolve overlapping touch targets by distance to the visible center.
+      if (touch) {
+        const center = new THREE.Vector3();
+        let closest: THREE.Sprite | undefined;
+        let best = Infinity;
+        for (const sprite of pickables) {
+          sprite.getWorldPosition(center).project(camera);
+          const dx = (center.x + 1) * rect.width / 2 - x;
+          const dy = (1 - center.y) * rect.height / 2 - y;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) > TAP_SIZE / 2) continue;
+          const distance = dx * dx + dy * dy;
+          if (distance < best) {
+            closest = sprite;
+            best = distance;
+          }
+        }
+        if (closest) return closest;
+      }
+
+      // Preserve precise mouse picking and hits on sprites larger than 44px.
+      mouse.set((x / rect.width) * 2 - 1, 1 - (y / rect.height) * 2);
+      raycaster.setFromCamera(mouse, camera);
+      return raycaster.intersectObjects(pickables, false)[0]?.object;
+    };
+
     // Drag to rotate
     let rotY = 0.0,
       rotX = 0.25;
@@ -505,6 +527,8 @@ export default function Brain3D({
     // because the click arrives after that and has to know whether it ended a drag.
     let travelled = 0;
     let slop = DRAG_SLOP.mouse;
+    let touch = false;
+    let tapTarget: THREE.Object3D | undefined;
     let lastX = 0,
       lastY = 0;
     let autoRot = !window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -513,7 +537,10 @@ export default function Brain3D({
     const onDown = (e: PointerEvent) => {
       dragging = true;
       travelled = 0;
-      slop = e.pointerType === "mouse" ? DRAG_SLOP.mouse : DRAG_SLOP.touch;
+      touch = e.pointerType !== "mouse";
+      slop = touch ? DRAG_SLOP.touch : DRAG_SLOP.mouse;
+      // Save the target before the animation or a small finger movement shifts it.
+      tapTarget = touch ? pick(e, true) : undefined;
       autoRot = false;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -522,9 +549,11 @@ export default function Brain3D({
       if (!dragging) return;
       const dx = e.clientX - lastX,
         dy = e.clientY - lastY;
+      const distance = Math.hypot(dx, dy);
+      if (touch && travelled === 0 && distance <= slop) return;
       lastX = e.clientX;
       lastY = e.clientY;
-      travelled += Math.hypot(dx, dy);
+      travelled += distance;
       rotY += dx * ROTATE_SENSITIVITY;
       rotX += dy * ROTATE_SENSITIVITY;
       rotX = Math.max(-1.3, Math.min(1.3, rotX));
@@ -537,6 +566,7 @@ export default function Brain3D({
     renderer.domElement.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
 
     // Resize
     const onResize = () => {
@@ -550,15 +580,8 @@ export default function Brain3D({
     const ro = new ResizeObserver(onResize);
     ro.observe(mount);
 
-    // Hover & click picking
-    const raycaster = new THREE.Raycaster();
-    if (isMobile) {
-      raycaster.params.Sprite = { threshold: 0.08 };
-    }
-    const mouse = new THREE.Vector2();
-    const pickables = (): THREE.Object3D[] => [...hubMeshes, ...subMeshes];
-
     const onHover = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       // While the brain is being dragged, the hubs passing under the pointer are not hovered.
       if (dragging && travelled > slop) {
         hoveredHubIdxRef.current = null;
@@ -567,13 +590,9 @@ export default function Brain3D({
         renderer.domElement.style.cursor = "grabbing";
         return;
       }
-      const rect = renderer.domElement.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(pickables(), false);
-      if (hits.length) {
-        const ud = hits[0].object.userData as {
+      const hit = pick(e);
+      if (hit) {
+        const ud = hit.userData as {
           kind: "hub" | "sub";
           idx?: number;
           id?: string;
@@ -597,13 +616,9 @@ export default function Brain3D({
     };
     const onCanvasClick = (e: MouseEvent) => {
       if (travelled > slop) return; // the end of a drag, not a click
-      const rect = renderer.domElement.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(pickables(), false);
-      if (!hits.length) return;
-      const ud = hits[0].object.userData as {
+      const hit = touch ? tapTarget : pick(e);
+      if (!hit) return;
+      const ud = hit.userData as {
         kind: "hub" | "sub";
         idx?: number;
         id?: string;
@@ -629,7 +644,7 @@ export default function Brain3D({
     // Animate
     let raf = 0;
     const t0 = performance.now();
-    const v = new THREE.Vector3();
+    let firstFrame = true;
     const DREAM_STEP = 0.12; // s between sub-dot pulse starts
     const DREAM_PULSE_DUR = 0.6; // s per individual pulse
     const DREAM_TAIL_PAUSE = 4; // s of quiet between full passes
@@ -712,41 +727,13 @@ export default function Brain3D({
         sl.material.opacity = sl.currentOpacity;
       });
 
-      const out: HubScreen[] = [];
-      const screenRect = renderer.domElement.getBoundingClientRect();
-      hubMeshes.forEach((m, i) => {
-        m.getWorldPosition(v);
-        v.project(camera);
-        out.push({
-          x: (v.x * 0.5 + 0.5) * screenRect.width,
-          y: (-v.y * 0.5 + 0.5) * screenRect.height,
-          z: v.z,
-          idx: i,
-        });
-      });
-
-      // Sub-dot screen positions (throttled to ~30hz like hubs)
-      const everyOther = ((now / 16) | 0) % 2 === 0;
-      if (everyOther) {
-        setHubScreen(out);
-        if (onSubScreenUpdateRef.current) {
-          const subOut = subMeshes.map((m, i) => {
-            m.getWorldPosition(v);
-            v.project(camera);
-            return {
-              id: subInfos[i].id,
-              x: (v.x * 0.5 + 0.5) * screenRect.width,
-              y: (-v.y * 0.5 + 0.5) * screenRect.height,
-              z: v.z,
-            };
-          });
-          onSubScreenUpdateRef.current(subOut);
-        }
-      }
-
       // Give the cloud more weight on white without enlarging the glowing hubs.
       mat.size = POINT_SIZE * (document.documentElement.dataset.theme === "light" ? 1.45 : 1);
       renderer.render(scene, camera);
+      if (firstFrame) {
+        firstFrame = false;
+        setReady(true);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -759,6 +746,7 @@ export default function Brain3D({
       renderer.domElement.removeEventListener("click", onCanvasClick);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       mount.removeChild(renderer.domElement);
       geom.dispose();
       mat.dispose();
@@ -782,88 +770,16 @@ export default function Brain3D({
       ref={mountRef}
       style={{ position: "absolute", inset: 0, zIndex: 1, overflow: "hidden" }}
     >
-      {hubScreen.length > 0 &&
-        hubScreen.map((h) => {
-          const cat = hubs[h.idx];
-          const isActive = h.idx === activeHub || h.idx === expandedHub;
-          const opacity = h.z < 0.55 ? 1 : Math.max(0, 1 - (h.z - 0.55) * 4);
-          return (
-            <div
-              key={cat.id}
-              data-hub-idx={h.idx}
-              style={{
-                position: "absolute",
-                left: h.x,
-                top: h.y,
-                transform: "translate(-50%, -50%)",
-                pointerEvents: "none",
-                opacity,
-                transition: "opacity 0.3s ease",
-                fontFamily: "var(--font-sans)",
-                zIndex: 4,
-              }}
-            >
-              <div
-                style={{
-                  transform: `translate(0, ${(isMobile ? 18 : 22) + (isActive ? 4 : 0)}px)`,
-                  textAlign: "center",
-                  minWidth: isMobile ? 88 : 110,
-                  textShadow: "var(--label-shadow)",
-                  userSelect: "none",
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: isMobile ? 8 : 9,
-                    letterSpacing: isMobile ? 1.4 : 1.8,
-                    textTransform: "uppercase",
-                    color: ICE.accent,
-                    opacity: 0.7,
-                    fontFamily: "ui-monospace, monospace",
-                    marginBottom: 3,
-                  }}
-                >
-                  {cat.region}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "var(--font-serif)",
-                    fontSize: isMobile ? 13 : 16,
-                    lineHeight: 1.15,
-                    color: ICE.hi,
-                    letterSpacing: 0.2,
-                    fontStyle: "italic",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {cat.label}
-                </div>
-                <div
-                  style={{
-                    fontSize: isMobile ? 9 : 10,
-                    color: ICE.low,
-                    marginTop: 3,
-                    letterSpacing: 0.4,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {cat.stat}
-                </div>
-              </div>
-            </div>
-          );
-        })}
       {webglFailed && (
         <StaticFallback
           hubs={hubs}
           activeHub={activeHub}
-          expandedHub={expandedHub}
           onHubHover={onHubHover}
           onHubClick={onHubClick}
           isMobile={isMobile}
         />
       )}
-      {hubScreen.length === 0 && !webglFailed && (
+      {!ready && !webglFailed && (
         <div
           style={{
             position: "absolute",
@@ -876,7 +792,7 @@ export default function Brain3D({
             textTransform: "uppercase",
           }}
         >
-          composing neurons…
+          loading…
         </div>
       )}
     </div>
@@ -888,14 +804,12 @@ export default function Brain3D({
 function StaticFallback({
   hubs,
   activeHub,
-  expandedHub,
   onHubHover,
   onHubClick,
   isMobile,
 }: {
   hubs: Hub[];
   activeHub: number | null;
-  expandedHub: number | null;
   onHubHover: (idx: number | null) => void;
   onHubClick: (idx: number) => void;
   isMobile: boolean;
@@ -924,7 +838,7 @@ function StaticFallback({
         const angle = -Math.PI / 2 + (idx / hubs.length) * Math.PI * 2;
         const x = Math.cos(angle) * rx;
         const y = Math.sin(angle) * ry;
-        const isActive = idx === activeHub || idx === expandedHub;
+        const isActive = idx === activeHub;
         return (
           <button
             key={cat.id}
@@ -965,15 +879,8 @@ function StaticFallback({
               }}
             />
             <div
-              style={{
-                fontSize: isMobile ? 8 : 9,
-                letterSpacing: isMobile ? 1.4 : 1.8,
-                textTransform: "uppercase",
-                color: ICE.accent,
-                opacity: 0.7,
-                fontFamily: "ui-monospace, monospace",
-                marginBottom: 3,
-              }}
+              className="detail-caption"
+              style={{ fontSize: isMobile ? 13 : 14, marginBottom: 3 }}
             >
               {cat.region}
             </div>

@@ -2,11 +2,14 @@
   "name": "sgulife",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:build": "node --test tests/build.mjs",
     "gen:world-paths": "node scripts/generate-world-paths.mjs",
     "sync:substack": "node scripts/sync-substack.mjs"
   },

@@ -120,10 +120,12 @@ export default function Bookshelf() {
     (!genre || book.genres.includes(genre)) &&
     normalize(book.title + book.author).includes(search)
   );
-  const statuses = filters.map(([id, label]) => ({
-    id, label,
-    count: id === "all" ? matches.length : matches.filter(book => book.status === id).length,
-  }));
+  const statuses = filters
+    .filter(([id]) => id !== "reading" || books.some((book) => book.status === "reading"))
+    .map(([id, label]) => ({
+      id, label,
+      count: id === "all" ? matches.length : matches.filter(book => book.status === id).length,
+    }));
   const selection = status === "all" ? matches : matches.filter(book => book.status === status);
   const filtered = !!query || !!genre || status !== "all";
 

@@ -2,6 +2,7 @@
 
 import ThemeToggle from "@/components/ThemeToggle";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { MAX_TEXT_CHARS, replyBody } from "@/lib/twin/history";
 import { OPENERS } from "@/lib/twin/openers";
 import { visitKey, visitorId } from "@/lib/twin/visitor";
 import styles from "./twin.module.css";
@@ -134,7 +135,7 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
         }
       } catch { /* the visitor texted first, or the page closed */ }
     })();
-    return () => ctl.abort();
+    return () => run.current?.abort();
   }, []);
 
   // Sarah's side: wait for the visitor to stop texting, fetch the reply, then send it one text at a time.
@@ -145,20 +146,13 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
     setTyping(false);
     try {
       await sleep(BURST_WAIT_MS, ctl.signal);
-      const turns = latest.current.filter((m) => !m.failed).flatMap((m) => {
-        const turn = [{ from: m.from, text: m.text }];
-        // A tapback is shown to the model as her next line, e.g. "Sarah: [haha]".
-        return m.reaction ? [...turn, { from: "sarah" as const, text: `[${m.reaction}]` }] : turn;
-      });
-      const pending = fetch("/api/twin", {
+      const timer = setTimeout(() => setTyping(true), 500);
+      const res = await fetch("/api/twin", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ turns, cid: visitorId(), visit: visitKey(), ...(variant === "finetune" ? { variant } : {}) }),
+        body: replyBody(latest.current, { cid: visitorId(), visit: visitKey(), variant }),
         signal: ctl.signal,
-      });
-      await sleep(500, ctl.signal);
-      setTyping(true);
-      const res = await pending;
+      }).finally(() => clearTimeout(timer));
       if (!res.ok) throw new Error(String(res.status));
       const data = (await res.json()) as Reply;
       onAnswered?.(variant);
@@ -192,7 +186,7 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
   }, [variant, onAnswered]);
 
   const send = useCallback(() => {
-    const text = draft.trim().slice(0, 300);
+    const text = draft.trim().slice(0, MAX_TEXT_CHARS);
     if (!text) return;
     const mine: Msg = { id: nextId.current++, from: "visitor", text };
     setDraft("");
@@ -297,6 +291,9 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
             </div>
           </div>
 
+          <p className={styles.notice} id={`twin-notice-${variant}`}>
+            You’re texting an AI twin. Chats may be saved in PostHog for Sarah to read.
+          </p>
           <form className={styles.composer} onSubmit={(e) => { e.preventDefault(); send(); }}>
             <div className={styles.field}>
               <textarea
@@ -307,7 +304,8 @@ export default function TwinChat({ variant = "sonnet", onAnswered }: Props) {
                 onKeyDown={onKeyDown}
                 placeholder="iMessage"
                 aria-label="Message"
-                maxLength={300}
+                aria-describedby={`twin-notice-${variant}`}
+                maxLength={MAX_TEXT_CHARS}
                 autoComplete="off"
                 enterKeyHint="send"
               />

@@ -180,7 +180,6 @@ export default function BlogCarousel({ posts, home }: { posts: BlogPost[]; home:
         .bc-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none;
           box-shadow: inset 0 -44px 60px -28px rgba(var(--panel-rgb),0.7); }
         .bc-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-        .bc-meta { font: 500 10px/1.2 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 1.4px; text-transform: uppercase; color: ${ICE.accent}; opacity: 0.75; }
         .bc-title { font-family: var(--font-serif); font-weight: 400; font-size: 27px; line-height: 1.1; letter-spacing: -0.3px; color: ${ICE.hi}; margin: 0; text-wrap: balance; }
         .bc-sub { font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: 1.3; color: var(--body); margin: 0; }
         .bc-excerpt { font-size: 13.5px; line-height: 1.6; color: var(--body); margin: 4px 0 0; text-wrap: pretty;
@@ -312,7 +311,7 @@ export default function BlogCarousel({ posts, home }: { posts: BlogPost[]; home:
                   )}
                 </div>
                 <div className="bc-body">
-                  <div className="bc-meta">
+                  <div className="detail-caption">
                     {postDay(post.date)} · {post.minutes} min read
                   </div>
                   <h2 className="bc-title">{post.title}</h2>

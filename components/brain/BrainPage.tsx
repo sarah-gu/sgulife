@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   ICE,
   postDay,
@@ -21,8 +22,6 @@ const DREAM_IDLE_MS = 40_000;
 
 const Brain3D = dynamic(() => import("./Brain3D"), { ssr: false });
 
-type SubScreenPos = { id: string; x: number; y: number; z: number };
-
 export default function BrainPage({
   data,
   initialRoute,
@@ -30,16 +29,12 @@ export default function BrainPage({
   data: BrainData;
   initialRoute: "brain" | HubId;
 }) {
-  const [hover, setHover] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | "photos" | null>(null);
   const [hoveredSubId, setHoveredSubId] = useState<string | null>(null);
-  const [subScreenPositions, setSubScreenPositions] = useState<SubScreenPos[]>(
-    [],
-  );
   const [nowOpen, setNowOpen] = useState(false);
   const [dreaming, setDreaming] = useState(false);
   const route = initialRoute;
   const router = useRouter();
-  const wrapRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
 
   // Idle → dream mode (only on brain hub page).
@@ -71,6 +66,15 @@ export default function BrainPage({
     router.push(`/${data.hubs[idx].id}`);
   };
 
+  const navPreview = (target: number | "photos") => {
+    const show = () => {
+      setHoveredSubId(null);
+      setHover(target);
+    };
+    const hide = () => setHover(null);
+    return { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide };
+  };
+
   const onSubClick = (info: {
     id: string;
     slug: string;
@@ -89,11 +93,11 @@ export default function BrainPage({
     router.push(`/${info.parentId}#${info.slug}`);
   };
 
+  const headerLinks = data.details.about.links.filter(
+    (link) => link.label !== "Instagram",
+  );
   const hoveredSub: SubDot | null = hoveredSubId
     ? (data.subDots.find((s) => s.id === hoveredSubId) ?? null)
-    : null;
-  const hoveredSubScreen = hoveredSubId
-    ? (subScreenPositions.find((p) => p.id === hoveredSubId) ?? null)
     : null;
 
   // Client-only. The page is prerendered at build time, so computing the
@@ -107,7 +111,6 @@ export default function BrainPage({
 
   return (
     <div
-      ref={wrapRef}
       style={{
         position: "absolute",
         inset: 0,
@@ -138,9 +141,7 @@ export default function BrainPage({
             onHubClick={onHubClick}
             onSubHover={setHoveredSubId}
             onSubClick={onSubClick}
-            onSubScreenUpdate={setSubScreenPositions}
-            activeHub={hover}
-            expandedHub={null}
+            activeHub={typeof hover === "number" ? hover : null}
             hoveredSubId={hoveredSubId}
             dreaming={dreaming}
           />
@@ -179,12 +180,12 @@ export default function BrainPage({
             />
             <span
               style={{
-                fontSize: 11,
-                letterSpacing: 2.6,
-                textTransform: "lowercase",
-                color: ICE.low,
+                fontFamily: "var(--font-serif)",
+                fontSize: isMobile ? 17 : 19,
+                fontStyle: "italic",
                 fontWeight: 400,
-                fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
+                lineHeight: 1,
+                color: ICE.mid,
               }}
             >
               sgu-brain
@@ -225,7 +226,7 @@ export default function BrainPage({
                 gap: 6,
               }}
             >
-              {data.details.about.links.map((link, i) => (
+              {headerLinks.map((link, i) => (
                 <span
                   key={link.label}
                   style={{
@@ -387,7 +388,7 @@ export default function BrainPage({
               )}
           </div>
 
-          {hover === null && !isMobile && (
+          {hover === null && !hoveredSub && !isMobile && (
             <div
               key={dreaming ? "dreaming" : "default"}
               style={{
@@ -416,7 +417,7 @@ export default function BrainPage({
                   background: ICE.hairline,
                 }}
               />
-              {dreaming ? "dreaming" : "drag to rotate · click a hub"}
+              {dreaming ? "dreaming" : "drag to rotate · click a dot"}
               <span
                 style={{
                   width: 30,
@@ -427,26 +428,39 @@ export default function BrainPage({
             </div>
           )}
 
-          {hover !== null && (
-            <HoverChip hub={data.hubs[hover]} compact={isMobile} />
+          {hover === "photos" ? (
+            <div className="brain-preview">
+              <div className="brain-preview-title">Photos</div>
+              <div>photos.sgu.life</div>
+            </div>
+          ) : hover !== null ? (
+            <HubPreview key={hover} hub={data.hubs[hover]} compact={isMobile} />
+          ) : hoveredSub && (
+            <SubPreview key={hoveredSub.id} sub={hoveredSub} details={data.details} />
           )}
 
-          {hoveredSub && hoveredSubScreen && (
-            <SubHoverChip
-              sub={hoveredSub}
-              details={data.details}
-              x={hoveredSubScreen.x}
-              y={hoveredSubScreen.y}
-            />
-          )}
-
-          <HubNav
-            hubs={data.hubs}
-            hovered={hover}
-            onHoverHub={setHover}
-            onPickHub={(idx) => router.push(`/${data.hubs[idx].id}`)}
-            compact={isMobile}
-          />
+          <nav className="hub-nav" aria-label="Main">
+            {data.hubs.map((hub, i) => (
+              <Link
+                key={hub.id}
+                href={`/${hub.id}`}
+                prefetch={false}
+                data-hub-idx={i}
+                data-active={hover === i}
+                {...navPreview(i)}
+              >
+                {hub.label.toLowerCase()}
+              </Link>
+            ))}
+            <a
+              href="https://photos.sgu.life"
+              target="_blank"
+              rel="noopener noreferrer"
+              {...navPreview("photos")}
+            >
+              photos
+            </a>
+          </nav>
         </>
       ) : (
         <NeuronDetail
@@ -475,91 +489,25 @@ function getTodayLabel() {
   });
 }
 
-function HoverChip({ hub, compact = false }: { hub: Hub; compact?: boolean }) {
+function HubPreview({ hub, compact }: { hub: Hub; compact: boolean }) {
   return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: compact ? 96 : 112,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 4,
-        pointerEvents: "none",
-        padding: compact ? "8px 14px" : "10px 18px",
-        background: "rgba(var(--glass-rgb),0.65)",
-        backdropFilter: "blur(20px) saturate(140%)",
-        WebkitBackdropFilter: "blur(20px) saturate(140%)",
-        border: `0.5px solid ${ICE.hairline}`,
-        borderRadius: 999,
-        display: "flex",
-        alignItems: "center",
-        gap: compact ? 10 : 14,
-        maxWidth: "calc(100vw - 32px)",
-        animation: "chip-in 0.3s ease",
-      }}
-    >
-      <div
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          background: ICE.accent,
-          boxShadow: `0 0 10px ${ICE.accent}`,
-        }}
-      />
-      <span
-        style={{
-          fontFamily: "var(--font-serif)",
-          fontSize: 16,
-          color: ICE.hi,
-          letterSpacing: 0.3,
-        }}
-      >
-        {hub.label}
-      </span>
-      {!compact && (
-        <span
-          style={{
-            fontSize: 10,
-            color: ICE.accent,
-            opacity: 0.65,
-            letterSpacing: 1.4,
-            textTransform: "uppercase",
-            fontFamily: "ui-monospace, monospace",
-          }}
-        >
-          {hub.region}
-        </span>
-      )}
-      <span
-        style={{
-          fontSize: 11,
-          color: ICE.accent,
-          opacity: 0.85,
-          letterSpacing: 0.8,
-        }}
-      >
+    <div className="brain-preview">
+      {!compact && <span className="detail-caption">{hub.region}</span>}
+      <div className="brain-preview-title">{hub.label}</div>
+      <div>
         {hub.stat}
-      </span>
-      {!compact && (
-        <span style={{ fontSize: 11, color: ICE.low, fontStyle: "italic" }}>
-          · {hub.recent}
-        </span>
-      )}
+        {!compact && hub.recent && <> · {hub.recent}</>}
+      </div>
     </div>
   );
 }
 
-function SubHoverChip({
+function SubPreview({
   sub,
   details,
-  x,
-  y,
 }: {
   sub: SubDot;
   details: BrainData["details"];
-  x: number;
-  y: number;
 }) {
   let thumb: string | null = null;
   let title = sub.label;
@@ -608,159 +556,18 @@ function SubHoverChip({
   }
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: x,
-        top: y,
-        transform: "translate(-50%, calc(-100% - 18px))",
-        zIndex: 6,
-        pointerEvents: "none",
-        padding: "10px 14px 10px 12px",
-        background: "rgba(var(--glass-rgb),0.78)",
-        backdropFilter: "blur(20px) saturate(140%)",
-        WebkitBackdropFilter: "blur(20px) saturate(140%)",
-        border: `0.5px solid ${ICE.hairline}`,
-        borderRadius: 12,
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        maxWidth: 320,
-        boxShadow:
-          "0 12px 32px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
-        animation: "sub-chip-in 0.18s ease",
-      }}
-    >
+    <div className="brain-preview">
       {thumb && (
-        <div
-          style={{
-            position: "relative",
-            width: 36,
-            height: 36,
-            flex: "0 0 36px",
-            borderRadius: 8,
-            overflow: "hidden",
-            border: "0.5px solid rgba(var(--accent-rgb),0.18)",
-            background: "rgba(0,0,0,0.3)",
-          }}
-        >
-          <Image
-            src={thumb}
-            alt={title}
-            fill
-            sizes="36px"
-            style={{ objectFit: "cover" }}
-          />
-        </div>
+        <Image
+          src={thumb}
+          alt=""
+          width={40}
+          height={40}
+          style={{ width: 40, height: 40, objectFit: "cover" }}
+        />
       )}
-      <div style={{ minWidth: 0 }}>
-        <div
-          style={{
-            fontFamily: "var(--font-serif)",
-            fontSize: 14,
-            color: ICE.hi,
-            letterSpacing: 0.2,
-            lineHeight: 1.2,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          {title}
-        </div>
-        {subtitle && (
-          <div
-            style={{
-              fontSize: 11,
-              color: ICE.low,
-              marginTop: 2,
-              lineHeight: 1.35,
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
-            {subtitle}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function HubNav({
-  hubs,
-  hovered,
-  onHoverHub,
-  onPickHub,
-  compact = false,
-}: {
-  hubs: Hub[];
-  hovered: number | null;
-  onHoverHub: (idx: number | null) => void;
-  onPickHub: (idx: number) => void;
-  compact?: boolean;
-}) {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        bottom: compact ? 8 : 32,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 5,
-        display: "flex",
-        alignItems: "stretch",
-        gap: compact ? 4 : 6,
-        padding: compact ? "5px 6px" : "8px 10px",
-        background: "rgba(var(--glass-rgb),0.62)",
-        backdropFilter: "blur(24px) saturate(140%)",
-        WebkitBackdropFilter: "blur(24px) saturate(140%)",
-        border: `0.5px solid ${ICE.hairline}`,
-        borderRadius: 999,
-        boxShadow:
-          "0 12px 32px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
-        maxWidth: "calc(100vw - 16px)",
-        flexWrap: "nowrap",
-        justifyContent: "center",
-      }}
-    >
-      {hubs.map((h, i) => {
-        const active = i === hovered;
-        return (
-          <button
-            key={h.id}
-            data-hub-idx={i}
-            onMouseEnter={() => onHoverHub(i)}
-            onMouseLeave={() => onHoverHub(null)}
-            onFocus={() => onHoverHub(i)}
-            onBlur={() => onHoverHub(null)}
-            onClick={() => onPickHub(i)}
-            style={{
-              padding: compact ? "8px 10px" : "8px 14px", // five hubs have to fit a 360px-wide phone
-              borderRadius: 999,
-              border: active
-                ? `0.5px solid ${ICE.accent}`
-                : "0.5px solid transparent",
-              background: active ? "rgba(var(--accent-rgb),0.16)" : "transparent",
-              color: active ? ICE.hi : ICE.mid,
-              fontSize: compact ? 11 : 12.5,
-              fontFamily: "inherit",
-              letterSpacing: compact ? 0.2 : 0.2,
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              boxShadow: active
-                ? "inset 0 0 12px rgba(var(--accent-rgb),0.08), 0 0 16px rgba(var(--accent-rgb),0.18)"
-                : "none",
-              whiteSpace: "nowrap",
-              textAlign: "center",
-            }}
-          >
-            {h.label.toLowerCase()}
-          </button>
-        );
-      })}
+      <div className="brain-preview-title">{title}</div>
+      {subtitle && <div className="brain-preview-subtitle">{subtitle}</div>}
     </div>
   );
 }
