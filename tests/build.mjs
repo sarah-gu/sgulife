@@ -42,3 +42,21 @@ test("Twin shows the chat disclosure before the message field", () => {
   const html = page("twin");
   assert.match(html, /AI twin[^<]*PostHog.*<textarea[^>]*aria-describedby="twin-notice-/s);
 });
+
+test("Writing links every synced post and initially exposes just the latest one", () => {
+  const { posts, home } = JSON.parse(readFileSync("data/blog-posts.json", "utf8"));
+  const html = page("blog");
+  assert.ok(html.includes(`href="${home}"`));
+  const cards = Array.from(html.matchAll(/<a [^>]*data-active="(?:true|false)"[^>]*>/g), ([tag]) => tag);
+  assert.equal(cards.length, posts.length);
+  for (const [i, post] of posts.entries()) {
+    assert.ok(cards[i].includes(`href="${post.url}"`), post.slug);
+    assert.ok(cards[i].includes(`aria-hidden="${i !== 0}"`), post.slug);
+    assert.ok(cards[i].includes(`tabindex="${i === 0 ? 0 : -1}"`), post.slug);
+  }
+  if (posts.length > 1) {
+    assert.equal(Array.from(html.matchAll(/<button [^>]*aria-current="/g)).length, posts.length);
+    assert.match(html, /aria-label="Next post"/);
+    assert.match(html, /aria-label="Previous post"/);
+  }
+});

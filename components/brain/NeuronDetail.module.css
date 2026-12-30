@@ -1,0 +1,54 @@
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+  align-items: start;
+  column-gap: clamp(40px, 6vw, 80px);
+  row-gap: 24px;
+  max-width: 62rem;
+  margin: auto;
+}
+
+.portrait {
+  grid-row: span 2;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+.bio {
+  max-width: var(--prose-width);
+  line-height: var(--prose-leading);
+  color: var(--body);
+  text-wrap: pretty;
+}
+
+.bio > p + p { margin-top: 16px; }
+.bio section { margin: 24px 0 16px; }
+.bio h2 { margin-bottom: 8px; }
+.bio section a { margin-top: 4px; gap: 10px; }
+
+.contact {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: 14px;
+}
+
+.contact p { color: var(--muted); }
+.contact p a { margin-left: 4px; vertical-align: baseline; }
+.social { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px; }
+.social a { color: var(--body); gap: 2px; }
+.social svg { color: var(--muted); }
+
+@media (max-width: 720px) {
+  .about {
+    grid-template-columns: clamp(72px, 22vw, 96px) minmax(0, 1fr);
+    gap: 24px 20px;
+    margin-block: 0;
+  }
+  .portrait { grid-row: auto; }
+  .name { align-self: center; }
+  .name :global(.hd-eyebrow) { font-size: 10px; letter-spacing: .12em; }
+  .bio { grid-column: 1 / -1; }
+  .social { column-gap: 16px; }
+}

@@ -18,19 +18,19 @@ const WHAT: Record<TwinVariant, string> = {
 };
 
 const chip: React.CSSProperties = {
-  border: 0, borderRadius: 999, padding: "5px 12px", cursor: "pointer", font: "inherit", background: "transparent", color: "light-dark(#47474a, #d4d4d8)",
+  border: 0, borderRadius: 999, padding: "8px 14px", cursor: "pointer", font: "inherit", background: "transparent", color: "light-dark(#47474a, #d4d4d8)",
 };
 const bar: React.CSSProperties = {
-  position: "fixed", top: "calc(env(safe-area-inset-top) + 6px)", zIndex: 50, display: "flex", gap: 2, padding: 3, borderRadius: 999,
+  position: "fixed", top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 50, display: "flex", gap: 2, padding: 4, borderRadius: 999,
   background: "rgba(120,120,128,0.24)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
   font: "600 12px -apple-system, system-ui, sans-serif",
 };
 const card: React.CSSProperties = {
-  background: "light-dark(#fff, #262629)", color: "light-dark(#000, #fff)", borderRadius: 16, padding: "18px 18px 14px", boxShadow: "0 12px 40px rgba(0,0,0,0.28)",
-  font: "14px/1.4 -apple-system, system-ui, sans-serif",
+  background: "light-dark(#fff, #262629)", color: "light-dark(#000, #fff)", borderRadius: 12, padding: "24px", boxShadow: "0 12px 40px rgba(0,0,0,0.28)",
+  font: "15px/1.5 -apple-system, system-ui, sans-serif", maxHeight: "calc(100dvh - 80px)", overflowY: "auto",
 };
 const primary: React.CSSProperties = {
-  border: 0, borderRadius: 999, padding: "8px 18px", cursor: "pointer", background: "#0a84ff", color: "#fff", font: "600 14px -apple-system, system-ui, sans-serif",
+  border: 0, borderRadius: 999, padding: "11px 20px", cursor: "pointer", background: "#006edd", color: "#fff", font: "600 14px -apple-system, system-ui, sans-serif",
 };
 
 export default function TwinSwitch({ game }: { game: boolean }) {
@@ -99,16 +99,16 @@ export default function TwinSwitch({ game }: { game: boolean }) {
           <div role="tablist" aria-label="Which twin" style={{ ...bar, left: "50%", transform: "translateX(-50%)" }}>
             {order.map((id, i) => (
               <button key={id} role="tab" aria-selected={variant === id} onClick={() => setVariant(id)}
-                style={{ ...chip, minWidth: 34, ...(variant === id ? { background: "#0a84ff", color: "#fff" } : {}) }}>
+                style={{ ...chip, minWidth: 44, ...(variant === id ? { background: "#006edd", color: "#fff" } : {}) }}>
                 {LABELS[i]}
               </button>
             ))}
           </div>
-          <div style={{ ...bar, right: 12 }}>
+          <div style={{ ...bar, right: 16 }}>
             <button onClick={() => { setVoting((v) => !v); setChanging(false); }} aria-expanded={voting} style={chip}>{voted ? `voted ${voted}` : "vote"}</button>
           </div>
           {voting && (
-            <div role="dialog" aria-label="Vote" style={{ ...card, position: "fixed", top: "calc(env(safe-area-inset-top) + 44px)", right: 12, zIndex: 51, width: 250 }}>
+            <div role="dialog" aria-label="Vote" style={{ ...card, position: "fixed", top: "calc(env(safe-area-inset-top) + 56px)", right: 16, zIndex: 51, width: "min(296px, 100vw - 32px)" }}>
               {voted && !changing ? (
                 <>
                   {/* After a vote: say what each one was, with theirs marked. */}
@@ -134,11 +134,11 @@ export default function TwinSwitch({ game }: { game: boolean }) {
           )}
           {intro && (
             <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "grid", placeItems: "center", padding: 20, background: "rgba(0,0,0,0.38)" }}>
-              <div role="dialog" aria-modal="true" aria-label="How this works" style={{ ...card, maxWidth: 340 }}>
-                <p style={{ margin: "0 0 8px", fontWeight: 700, fontSize: 17 }}>which sarah is better</p>
-                <p style={{ margin: "0 0 8px" }}>ok so there are two AI versions of me in here, A and B. text both of them like u would text me (u can switch at the top)</p>
-                <p style={{ margin: "0 0 8px" }}>then hit vote in the corner and pick whichever one sounds more like me</p>
-                <p style={{ margin: "0 0 14px", color: "light-dark(#6e6e73, #b8b8bd)" }}>also they both make stuff up so pls dont take anything they say seriously lol</p>
+              <div role="dialog" aria-modal="true" aria-label="How this works" style={{ ...card, maxWidth: 388 }}>
+                <p style={{ margin: "0 0 12px", fontWeight: 650, fontSize: 20, lineHeight: 1.2 }}>which sarah is better</p>
+                <p style={{ margin: "0 0 12px" }}>ok so there are two AI versions of me in here, A and B. text both of them like u would text me (u can switch at the top)</p>
+                <p style={{ margin: "0 0 12px" }}>then hit vote in the corner and pick whichever one sounds more like me</p>
+                <p style={{ margin: "0 0 20px", color: "light-dark(#6e6e73, #b8b8bd)" }}>also they both make stuff up so pls dont take anything they say seriously lol</p>
                 <div style={{ textAlign: "right" }}><button onClick={closeIntro} style={primary}>ok go</button></div>
               </div>
             </div>
@@ -152,7 +152,7 @@ export default function TwinSwitch({ game }: { game: boolean }) {
         <div
           key={id}
           inert={variant !== id}
-          style={{ ...(on ? { "--twin-switch": "32px" } : {}), ...(variant === id ? {} : { visibility: "hidden", pointerEvents: "none" }) } as React.CSSProperties}
+          style={{ ...(on ? { "--twin-switch": "48px" } : {}), ...(variant === id ? {} : { visibility: "hidden", pointerEvents: "none" }) } as React.CSSProperties}
         >
           <TwinChat variant={id} onAnswered={onAnswered} />
         </div>

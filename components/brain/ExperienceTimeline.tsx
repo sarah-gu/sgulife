@@ -15,6 +15,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ICE, type ExperienceItem, type SchoolDetail } from "@/lib/brain";
+import { HubTitle } from "./DetailLayout";
 import { useHash } from "./use-hash";
 
 type Props = { items: ExperienceItem[]; schools: SchoolDetail[]; asOf: string; eyebrow: string; headline: string };
@@ -97,25 +98,20 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
   useEffect(() => {
     const el = list.current;
     if (!chosen || !el || !el.offsetParent) return; // nothing chosen yet, or this screen shows the chart
-    el.querySelector(`[data-row="${active}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    el.querySelector(`[data-row="${active}"]`)?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [active, chosen]);
 
   return (
     <div className="xt">
       <style>{`
         /* The lanes spread out on a taller screen, so the chart and the role under it fill the page. */
-        .xt { --xt-edge: 56px; --xt-lane: clamp(44px, 5.6vh, 60px); --xt-h1: clamp(40px, 4.2vw, 60px); position: relative;
-          padding: 16px var(--xt-edge) 40px; }
-
-        /* The heading, in the empty top left of the chart. */
-        .xt-heading { position: absolute; left: var(--xt-edge); top: 16px; z-index: 2; pointer-events: none; }
-        .xt-h1 { margin: 12px 0 0; font-family: var(--font-serif); font-weight: 400; font-size: var(--xt-h1); line-height: 1.04;
-          letter-spacing: -0.8px; white-space: nowrap; color: ${ICE.hi}; }
+        .xt { --xt-lane: clamp(46px, 5.8dvh, 64px); position: relative; }
+        .xt-heading { position: absolute; inset: 0 auto auto 0; z-index: 2; pointer-events: none; }
 
         .xt-chart { position: relative; }
 
         /* A faint line where each year turns, cut away behind the heading. */
-        .xt-grid { --cut-w: calc(var(--xt-h1) * 4.3); --cut-h: calc(var(--xt-h1) * 1.04 + 46px); position: absolute;
+        .xt-grid { --cut-w: calc(var(--title-size) * 4.3); --cut-h: calc(var(--title-size) * 1.04 + 46px); position: absolute;
           inset: 0 0 ${AXIS_HEIGHT}px 0; pointer-events: none;
           clip-path: polygon(var(--cut-w) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut-h), var(--cut-w) var(--cut-h)); }
         .xt-grid i { position: absolute; top: 0; bottom: 0; border-left: 0.5px solid rgba(var(--accent-rgb),0.09); }
@@ -125,12 +121,12 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         /* A lane's name starts where its longest stint does. The space before it gives way when the
            name would run past the right edge, so the name ends there instead. */
         .xt-name-row { position: absolute; left: 0; right: 0; top: 2px; display: flex; pointer-events: none; }
-        .xt-label { flex: none; display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 2px 0; border: 0;
+        .xt-label { flex: none; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 2px 0; border: 0;
           background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; outline: none; pointer-events: auto; }
         .xt-logo { position: relative; flex: none; display: grid; place-items: center; overflow: hidden; background: light-dark(#e0ebf8, #0f1b33);
           border: 0.5px solid ${ICE.hairline}; font-family: var(--font-serif); line-height: 1; color: ${ICE.hi}; }
         .xt-logo img { object-fit: cover; }
-        .xt-co { font-family: var(--font-serif); font-size: 21px; line-height: 1; letter-spacing: 0.1px; color: var(--heading);
+        .xt-co { font-family: var(--font-serif); font-size: 21px; font-weight: 500; line-height: 1; letter-spacing: 0.1px; color: var(--heading);
           transition: color 0.25s ease; }
         .xt-lane[data-on="true"] .xt-co { color: light-dark(#09213f, #fff); }
         .xt-label:focus-visible { box-shadow: 0 0 0 1px ${ICE.accent}; }
@@ -138,7 +134,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-bar { position: absolute; top: 33px; height: 7px; background: rgba(var(--accent-rgb),0.5); cursor: pointer;
           transition: background 0.25s ease, box-shadow 0.25s ease; }
         .xt-bar::before { content: ""; position: absolute; inset: -6px 0 -8px; } /* easier to point at than a 7px bar */
-        .xt-lane[data-on="true"] .xt-bar { background: light-dark(#1161b1, #d6eeff); box-shadow: 0 0 16px rgba(var(--accent-rgb),0.7), 0 0 3px var(--heading); }
+        .xt-lane[data-on="true"] .xt-bar { background: light-dark(#1161b1, #d6eeff); box-shadow: 0 0 12px rgba(var(--accent-rgb),0.4); }
         /* A hairline joins the stints of a role that was returned to. */
         .xt-link { position: absolute; top: 36px; border-top: 0.5px solid rgba(var(--accent-rgb),0.32); pointer-events: none;
           transition: border-color 0.25s ease; }
@@ -162,21 +158,21 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-axis { position: absolute; left: 0; right: 0; bottom: 0; height: ${AXIS_HEIGHT}px; border-top: 0.5px solid rgba(var(--accent-rgb),0.34); }
         /* A year's number sits in the middle of its stretch of the axis, after the tick where it starts. */
         .xt-year { position: absolute; top: 0; height: 7px; border-left: 0.5px solid rgba(var(--accent-rgb),0.5); }
-        .xt-year span { position: absolute; left: 0; right: 0; top: 11px; text-align: center; font-family: var(--font-serif); font-size: 17px;
-          line-height: 1; color: var(--body); }
+        .xt-year span { position: absolute; left: 0; right: 0; top: 11px; text-align: center; font-size: 13px; font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+          line-height: 1.2; color: var(--muted); }
         .xt-axis em { position: absolute; right: 0; top: -${SCHOOL_ROW - 9}px; font-family: var(--font-serif); font-size: 16px; line-height: 1;
           color: ${ICE.hi}; }
 
         /* The role shown. */
-        .xt-detail { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 48px; align-items: start; margin-top: 26px;
-          min-height: 158px; animation: xt-in 0.3s ease; }
+        .xt-detail { display: grid; grid-template-columns: minmax(0, 33%) minmax(0, 1fr); gap: 40px; align-items: start; margin-top: var(--section-gap);
+          animation: xt-in 0.3s ease; }
         @keyframes xt-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
         .xt-who { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
-        .xt-name { font-family: var(--font-serif); font-size: 30px; line-height: 1.08; letter-spacing: -0.2px; color: ${ICE.hi}; }
-        .xt-sub { margin-top: 7px; font-size: 14px; line-height: 1.45; color: var(--heading); }
+        .xt-name { font-family: var(--font-serif); font-size: 32px; font-weight: 500; line-height: 1.08; letter-spacing: -.02em; color: ${ICE.hi}; }
+        .xt-sub { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--heading); }
         .xt-sub span { color: var(--muted); }
-        .xt-dates { margin-top: 10px; font-size: 17px; }
-        .xt-text { margin: 5px 0 0; max-width: 70ch; font-size: 15px; line-height: 1.65; color: var(--body); text-wrap: pretty; }
+        .xt-dates { margin-top: 8px; font-size: 17px; }
+        .xt-text { margin: 4px 0 0; max-width: var(--prose-width); font-size: 16px; line-height: var(--prose-leading); color: var(--body); text-wrap: pretty; }
 
         /* The phone's list. The rail runs down behind the logos, which are its stops: each row and
            each school's name draws its own stretch, from the first logo to the last and no further. */
@@ -188,10 +184,8 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
         .xt-row[data-first="true"]::before { top: 21px; }
         .xt-row[data-last="true"]::before { bottom: auto; height: 21px; }
         /* A school's band, around the roles held during it. */
-        /* Its edge is a shadow and not a border, which would push its rows off the rail by its own width. */
-        .xt-group[data-school="true"] { margin: 8px -10px; padding: 10px 10px 2px;
-          background: linear-gradient(180deg, rgba(var(--accent-rgb),0.075) 0%, rgba(var(--accent-rgb),0.03) 100%);
-          box-shadow: inset 0 0 0 0.5px rgba(var(--accent-rgb),0.2); }
+        .xt-group[data-school="true"] { margin: 12px -12px; padding: 16px 12px 4px;
+          background: linear-gradient(180deg, rgba(var(--accent-rgb),0.075) 0%, rgba(var(--accent-rgb),0.03) 100%); }
         .xt-group-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 0 0 4px 38px;
           font-family: var(--font-serif); font-style: italic; font-size: 17px; line-height: 1.22; color: var(--heading); }
         .xt-group-head small { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); } /* the degree */
@@ -199,27 +193,25 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
           white-space: nowrap; color: var(--muted); }
         .xt-when b { font-weight: 400; color: ${ICE.hi}; }
         .xt-row-head { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%;
-          min-height: 46px; margin: 0; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+          min-height: 48px; margin: 0; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
           outline: none; -webkit-tap-highlight-color: transparent; }
-        .xt-row-name { font-family: var(--font-serif); font-size: 21px; line-height: 1.14; letter-spacing: 0.1px; color: var(--heading);
+        .xt-row-name { font-family: var(--font-serif); font-size: 21px; font-weight: 500; line-height: 1.14; color: var(--heading);
           transition: color 0.25s ease; }
-        .xt-row { scroll-margin: 12px 0 104px; } /* brought into view clear of the bar fixed to the foot of the page */
+        .xt-row { scroll-margin-block: 8px; }
         .xt-row .xt-logo { transition: box-shadow 0.25s ease; }
         .xt-row[data-on="true"] .xt-row-name { color: light-dark(#09213f, #fff); }
-        .xt-row[data-on="true"] .xt-logo { box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.75), 0 0 14px rgba(var(--accent-rgb),0.55); } /* lit, like its lane on the chart */
+        .xt-row[data-on="true"] .xt-logo { box-shadow: 0 0 0 1px var(--accent); }
         .xt-row-head:focus-visible .xt-row-name { text-decoration: underline; text-decoration-color: ${ICE.accent}; text-underline-offset: 4px; }
         .xt-row-body { padding: 0 0 16px 38px; animation: xt-in 0.3s ease; }
         .xt-row-body .xt-sub { margin-top: 0; }
-        .xt-row-body .xt-text { margin-top: 8px; }
+        .xt-row-body .xt-text { margin-top: 8px; font-size: 15px; }
 
         @media (max-width: 999px) {
-          .xt { --xt-edge: 32px; }
           .xt-detail { grid-template-columns: minmax(0, 1fr); gap: 16px; }
         }
         /* A phone: the heading sits above, and the list stands in for the chart and the role under it. */
-        @media (max-width: 720px) {
-          .xt { --xt-edge: 18px; padding-top: 10px; }
-          .xt-heading { position: static; margin-bottom: 14px; }
+        @media (max-width: 860px) {
+          .xt-heading { position: static; margin-bottom: var(--section-gap); }
           .xt-scroll, .xt-detail { display: none; }
           .xt-list { display: block; }
         }
@@ -229,8 +221,7 @@ export default function ExperienceTimeline({ items, schools, asOf, eyebrow, head
       `}</style>
 
       <div className="xt-heading">
-        <div className="hd-eyebrow">{eyebrow}</div>
-        <h1 className="xt-h1">{headline}</h1>
+        <HubTitle eyebrow={eyebrow} headline={headline} />
       </div>
 
       <div className="xt-scroll">

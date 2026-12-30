@@ -6,8 +6,8 @@ import {
   WORLD_VIEWBOX,
   type CountryPath,
 } from "@/lib/world-paths.generated";
-import { ICE, type VisitedCountry } from "@/lib/brain";
-import { useIsMobile } from "./use-mobile";
+import type { VisitedCountry } from "@/lib/brain";
+import styles from "./Travel.module.css";
 
 type Props = {
   home: string;
@@ -55,12 +55,13 @@ export default function TravelMap({ home, visited }: Props) {
   }, [visited]);
 
   const [hovered, setHovered] = useState<CountryPath | null>(null);
-  const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({
+  const [tooltipPos, setTooltipPos] = useState({
     x: 0,
     y: 0,
+    left: false,
+    above: false,
   });
   const wrapRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile();
 
   const homeIndex = useMemo(
     () => COUNTRY_PATHS.findIndex((c) => c.name === home),
@@ -76,11 +77,19 @@ export default function TravelMap({ home, visited }: Props) {
     return counts;
   }, [visited]);
 
-  const onMove = (e: React.MouseEvent) => {
+  const positionTooltip = (clientX: number, clientY: number) => {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const r = wrap.getBoundingClientRect();
-    setTooltipPos({ x: e.clientX - r.left, y: e.clientY - r.top });
+    const x = clientX - r.left;
+    const y = clientY - r.top;
+    setTooltipPos({ x, y, left: x > r.width / 2, above: y > r.height / 2 });
+  };
+
+  const focusCountry = (element: SVGElement, country: CountryPath) => {
+    const box = element.getBoundingClientRect();
+    positionTooltip(box.left + box.width / 2, box.top + box.height / 2);
+    setHovered(country);
   };
 
   const onPathEnter = (c: CountryPath) => setHovered(c);
@@ -91,35 +100,12 @@ export default function TravelMap({ home, visited }: Props) {
 
   return (
     <>
-      <div
-        ref={wrapRef}
-        onMouseMove={onMove}
-        style={{
-          position: "relative",
-          width: "100%",
-          borderRadius: 16,
-          overflow: "hidden",
-          background:
-            "radial-gradient(ellipse at 50% 35%, light-dark(#fff, rgba(20,32,58,0.85)) 0%, light-dark(#edf5fc, rgba(8,12,24,0.92)) 65%, light-dark(#e4eef9, rgba(4,7,14,0.96)) 100%)",
-          border: `0.5px solid ${ICE.hairline}`,
-          boxShadow:
-            "0 30px 80px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
-        }}
-      >
-        <MapBackdrop />
-
+      <div className={styles.map} ref={wrapRef} onMouseMove={(e) => positionTooltip(e.clientX, e.clientY)}>
         <svg
           viewBox={`0 0 ${WORLD_VIEWBOX.width} ${WORLD_VIEWBOX.height}`}
           preserveAspectRatio="xMidYMid meet"
-          role="img"
+          role="group"
           aria-label="World map highlighting countries Sarah has visited"
-          style={{
-            display: "block",
-            width: "100%",
-            height: "auto",
-            position: "relative",
-            zIndex: 1,
-          }}
         >
           <defs>
             <pattern
@@ -165,7 +151,8 @@ export default function TravelMap({ home, visited }: Props) {
                 filter={palette ? "url(#visited-glow)" : undefined}
                 onMouseEnter={() => onPathEnter(c)}
                 onMouseLeave={onPathLeave}
-                onFocus={() => onPathEnter(c)}
+                aria-label={visit ? c.name : undefined}
+                onFocus={(e) => focusCountry(e.currentTarget, c)}
                 onBlur={onPathLeave}
                 tabIndex={visit ? 0 : -1}
                 style={{
@@ -199,6 +186,9 @@ export default function TravelMap({ home, visited }: Props) {
                 filter="url(#visited-glow)"
                 onMouseEnter={() => onPathEnter(COUNTRY_PATHS[homeIndex])}
                 onMouseLeave={onPathLeave}
+                aria-label={home}
+                onFocus={(e) => focusCountry(e.currentTarget, COUNTRY_PATHS[homeIndex])}
+                onBlur={onPathLeave}
                 style={{ cursor: "pointer", outline: "none" }}
                 tabIndex={0}
               />
@@ -220,7 +210,8 @@ export default function TravelMap({ home, visited }: Props) {
                 key={name}
                 onMouseEnter={() => onPathEnter(synthetic)}
                 onMouseLeave={onPathLeave}
-                onFocus={() => onPathEnter(synthetic)}
+                aria-label={name}
+                onFocus={(e) => focusCountry(e.currentTarget, synthetic)}
                 onBlur={onPathLeave}
                 tabIndex={0}
                 style={{ cursor: "pointer", outline: "none" }}
@@ -247,325 +238,36 @@ export default function TravelMap({ home, visited }: Props) {
           })}
         </svg>
 
-        {!isMobile && <Legend summary={summary} compact={false} />}
-
-        {hovered && !isMobile && (
-          <Tooltip
-            x={tooltipPos.x}
-            y={tooltipPos.y}
-            name={hovered.name}
-            isHome={hoveredIsHome}
-            visit={hoveredVisit}
-          />
+        {hovered && (
+          <div
+            className={styles.tooltip}
+            style={{ left: tooltipPos.x, top: tooltipPos.y }}
+            data-left={tooltipPos.left}
+            data-above={tooltipPos.above}
+          >
+            {hovered.name}
+            <span>
+              {hoveredIsHome
+                ? "home"
+                : hoveredVisit
+                  ? `visited · ${YEAR_PALETTE[yearKey(hoveredVisit.year)]?.label ?? hoveredVisit.year}`
+                  : "not yet"}
+            </span>
+          </div>
         )}
-
-        <Caption visitedCount={visited.length} compact={isMobile} />
       </div>
-      {isMobile && <Legend summary={summary} compact={true} />}
-    </>
-  );
-}
-
-function Legend({
-  summary,
-  compact = false,
-}: {
-  summary: Record<string, number>;
-  compact?: boolean;
-}) {
-  if (compact) {
-    return (
-      <div
-        style={{
-          marginTop: 8,
-          padding: "8px 10px",
-          background: "rgba(var(--panel-rgb),0.78)",
-          border: `0.5px solid ${ICE.hairline}`,
-          borderRadius: 10,
-          fontSize: 10,
-          color: "var(--body)",
-          letterSpacing: 0.2,
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <span
-          style={{
-            fontSize: 9.5,
-            letterSpacing: 1.4,
-            textTransform: "uppercase",
-            color: "var(--muted)",
-          }}
-        >
-          when
-        </span>
-        {YEAR_ORDER.map((k) => {
-          const p = YEAR_PALETTE[k];
-          const count = summary[k];
+      <div className={styles.legend} role="group" aria-label="Countries visited by year">
+        {YEAR_ORDER.map((year) => {
+          const palette = YEAR_PALETTE[year];
           return (
-            <span
-              key={k}
-              style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
-            >
-              <span
-                aria-hidden
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 2,
-                  background: p.fill,
-                  border: `0.5px solid ${p.stroke}`,
-                  flexShrink: 0,
-                }}
-              />
-              <span>
-                {p.label}
-                {count ? (
-                  <span
-                    style={{
-                      color: "var(--muted)",
-                      marginLeft: 3,
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    · {count}
-                  </span>
-                ) : null}
-              </span>
+            <span key={year}>
+              <i aria-hidden style={{ background: palette.fill, borderColor: palette.stroke }} />
+              {palette.label} <span>{summary[year] ?? 0}</span>
             </span>
           );
         })}
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-          <span
-            aria-hidden
-            style={{
-              width: 10,
-              height: 10,
-              borderRadius: 2,
-              border: "0.5px solid rgba(var(--text-rgb),0.6)",
-              backgroundImage:
-                "repeating-linear-gradient(45deg, rgba(var(--text-rgb),0.55) 0 1.5px, rgba(var(--text-rgb),0.18) 1.5px 4px)",
-              flexShrink: 0,
-            }}
-          />
-          <span>home</span>
-        </span>
+        <span><i aria-hidden className={styles.home} />home</span>
       </div>
-    );
-  }
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 18,
-        bottom: 18,
-        zIndex: 2,
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        padding: "12px 14px",
-        background: "rgba(var(--panel-rgb),0.78)",
-        backdropFilter: "blur(14px) saturate(140%)",
-        WebkitBackdropFilter: "blur(14px) saturate(140%)",
-        border: `0.5px solid ${ICE.hairline}`,
-        borderRadius: 10,
-        fontSize: 11,
-        color: "var(--body)",
-        letterSpacing: 0.2,
-      }}
-    >
-      <div
-        style={{
-          fontSize: 9.5,
-          letterSpacing: 1.4,
-          textTransform: "uppercase",
-          color: "var(--muted)",
-          marginBottom: 2,
-        }}
-      >
-        when
-      </div>
-      {YEAR_ORDER.map((k) => {
-        const p = YEAR_PALETTE[k];
-        const count = summary[k];
-        return (
-          <div
-            key={k}
-            style={{ display: "flex", alignItems: "center", gap: 8 }}
-          >
-            <span
-              aria-hidden
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: 3,
-                background: p.fill,
-                border: `0.5px solid ${p.stroke}`,
-                boxShadow: `0 0 8px ${p.stroke}66`,
-                flexShrink: 0,
-              }}
-            />
-            <span style={{ flex: 1 }}>{p.label}</span>
-            <span
-              style={{
-                color: "var(--muted)",
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {count ? `${count}` : "-"}
-            </span>
-          </div>
-        );
-      })}
-      <div
-        style={{
-          marginTop: 4,
-          paddingTop: 8,
-          borderTop: "0.5px solid rgba(var(--accent-rgb),0.14)",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <span
-          aria-hidden
-          style={{
-            width: 12,
-            height: 12,
-            borderRadius: 3,
-            border: "0.5px solid rgba(var(--text-rgb),0.6)",
-            backgroundImage:
-              "repeating-linear-gradient(45deg, rgba(var(--text-rgb),0.55) 0 1.5px, rgba(var(--text-rgb),0.18) 1.5px 4px)",
-            flexShrink: 0,
-          }}
-        />
-        <span>home</span>
-      </div>
-    </div>
-  );
-}
-
-function Tooltip({
-  x,
-  y,
-  name,
-  isHome,
-  visit,
-}: {
-  x: number;
-  y: number;
-  name: string;
-  isHome: boolean;
-  visit?: VisitedCountry;
-}) {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: x + 14,
-        top: y + 14,
-        zIndex: 3,
-        pointerEvents: "none",
-        padding: "8px 12px",
-        background: "rgba(var(--panel-rgb),0.92)",
-        backdropFilter: "blur(14px) saturate(140%)",
-        WebkitBackdropFilter: "blur(14px) saturate(140%)",
-        border: `0.5px solid ${ICE.hairline}`,
-        borderRadius: 8,
-        fontSize: 12,
-        color: ICE.hi,
-        letterSpacing: 0.2,
-        whiteSpace: "nowrap",
-        boxShadow: "0 12px 28px var(--shadow)",
-      }}
-    >
-      <div
-        style={{
-          fontFamily: "var(--font-serif)",
-          fontSize: 14,
-          fontWeight: 400,
-          letterSpacing: 0,
-        }}
-      >
-        {name}
-      </div>
-      <div
-        style={{
-          fontSize: 10,
-          letterSpacing: 1.2,
-          textTransform: "uppercase",
-          color: "rgba(var(--accent-rgb),0.65)",
-          marginTop: 2,
-        }}
-      >
-        {isHome
-          ? "home"
-          : visit
-            ? `visited · ${YEAR_PALETTE[yearKey(visit.year)]?.label ?? visit.year}`
-            : "not yet"}
-      </div>
-    </div>
-  );
-}
-
-function Caption({
-  visitedCount,
-  compact = false,
-}: {
-  visitedCount: number;
-  compact?: boolean;
-}) {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        right: compact ? 8 : 18,
-        top: compact ? 8 : 18,
-        zIndex: 2,
-        textAlign: "right",
-        fontSize: compact ? 9 : 10,
-        letterSpacing: 1.4,
-        textTransform: "uppercase",
-        color: "var(--muted)",
-      }}
-    >
-      <div
-        style={{
-          fontFamily: "var(--font-serif)",
-          fontSize: compact ? 16 : 22,
-          letterSpacing: -0.2,
-          textTransform: "none",
-          color: ICE.hi,
-        }}
-      >
-        {visitedCount}{" "}
-        <span
-          style={{
-            fontSize: compact ? 10 : 12,
-            color: "var(--muted)",
-          }}
-        >
-          countries
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function MapBackdrop() {
-  // Subtle starfield / grid behind the map - keeps the panel from feeling flat.
-  return (
-    <div
-      aria-hidden
-      style={{
-        position: "absolute",
-        inset: 0,
-        zIndex: 0,
-        backgroundImage:
-          "radial-gradient(circle at 20% 30%, rgba(var(--accent-rgb),0.06) 0, transparent 40%), radial-gradient(circle at 80% 70%, rgba(var(--accent-rgb),0.05) 0, transparent 45%)",
-      }}
-    />
+    </>
   );
 }

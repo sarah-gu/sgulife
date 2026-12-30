@@ -148,6 +148,13 @@
 
     "projects": [
       {
+        "slug": "sgu-brain",
+        "name": "SGU Brain",
+        "image": "/sgu/obsidian-graph.png",
+        "focus": "52% 50%",
+        "description": "A private wiki about my life that AI keeps up to date. Every night it reads my messages, workouts and notes, then writes my morning briefing."
+      },
+      {
         "slug": "twin",
         "name": "Twin",
         "image": "/sgu/twin.png",

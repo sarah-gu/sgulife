@@ -7,10 +7,9 @@ import { ICE, type NowContent } from "@/lib/brain";
 type Props = {
   now: NowContent;
   onClose: () => void;
-  isMobile: boolean;
 };
 
-export default function NowReadout({ now, onClose, isMobile }: Props) {
+export default function NowReadout({ now, onClose }: Props) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,16 +40,15 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
       aria-label="now"
       style={{
         position: "absolute",
-        top: isMobile ? 44 : 60,
-        left: isMobile ? 18 : 36,
+        top: "calc(var(--home-top) + 48px)",
+        left: "var(--home-edge)",
         zIndex: 6,
-        width: "min(300px, calc(100vw - 36px))",
-        padding: "12px 14px",
-        background: "rgba(var(--glass-rgb),0.65)",
+        width: "min(340px, 100vw - 2 * var(--home-edge))",
+        padding: 16,
+        background: "rgba(var(--glass-rgb),0.94)",
         backdropFilter: "blur(20px) saturate(140%)",
         WebkitBackdropFilter: "blur(20px) saturate(140%)",
         border: `0.5px solid ${ICE.hairline}`,
-        borderRadius: 12,
         boxShadow:
           "0 12px 32px var(--shadow), inset 0 1px 0 rgba(220,238,255,0.05)",
         animation: "now-in 0.22s ease",
@@ -68,12 +66,12 @@ export default function NowReadout({ now, onClose, isMobile }: Props) {
           height: 1,
           background: ICE.hairline,
           opacity: 0.6,
-          margin: "10px 0",
+          margin: "12px 0",
         }}
       />
       <Link
         href="/books"
-        className="group -m-1.5 flex items-center justify-between gap-2 rounded-lg p-1.5 transition-colors hover:bg-(--accent)/5 focus-visible:outline-(--accent)"
+        className="group -m-1.5 flex items-center justify-between gap-2 p-1.5 transition-colors hover:bg-(--accent)/5 focus-visible:outline-(--accent)"
       >
         <Row
           glyph="✦"
@@ -125,7 +123,7 @@ function Row({
         <div
           style={{
             fontFamily: "var(--font-serif)",
-            fontSize: 14,
+            fontSize: 18,
             lineHeight: 1.25,
             color: ICE.hi,
             letterSpacing: 0.2,
@@ -141,7 +139,7 @@ function Row({
             flexWrap: "wrap",
             gap: "2px 8px",
             marginTop: 3,
-            fontSize: 11,
+            fontSize: 12,
             color: ICE.mid,
             letterSpacing: 0.2,
           }}

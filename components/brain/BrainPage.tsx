@@ -141,161 +141,32 @@ export default function BrainPage({
             aria-expanded={nowOpen}
             data-now-trigger
             onClick={() => setNowOpen((v) => !v)}
-            style={{
-              position: "absolute",
-              top: isMobile ? 16 : 28,
-              left: isMobile ? 18 : 36,
-              zIndex: 6, // Above the date row, which spans the trigger on narrow screens.
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: 6,
-              margin: -6,
-              background: "transparent",
-              border: "none",
-              cursor: "pointer",
-              fontFamily: "inherit",
-              outline: "none",
-            }}
           >
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: 3,
-                background: ICE.accent,
-                boxShadow: `0 0 12px ${ICE.accent}`,
-              }}
-            />
-            <span
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontSize: isMobile ? 17 : 19,
-                fontStyle: "italic",
-                fontWeight: 400,
-                lineHeight: 1,
-                color: ICE.mid,
-              }}
-            >
-              sgu
-            </span>
+            sgu
           </button>
 
           {nowOpen && (
-            <NowReadout
-              now={data.now}
-              onClose={() => setNowOpen(false)}
-              isMobile={isMobile}
-            />
+            <NowReadout now={data.now} onClose={() => setNowOpen(false)} />
           )}
 
-          <div
-            style={{
-              position: "absolute",
-              top: isMobile ? 16 : 28,
-              right: isMobile ? 18 : 36,
-              zIndex: 5,
-              textAlign: "right",
-              fontSize: isMobile ? 9 : 10,
-              letterSpacing: 1.4,
-              textTransform: "uppercase",
-              color: ICE.low,
-            }}
-          >
-            <div className="date-row">
-              <ThemeToggle />
-              {today || "\u00a0"}
-            </div>
-            <div
-              style={{
-                marginTop: 6,
-                display: "flex",
-                justifyContent: "flex-end",
-                alignItems: "center",
-                gap: 6,
-              }}
-            >
-              {headerLinks.map((link, i) => (
-                <span
-                  key={link.label}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 6,
-                  }}
-                >
-                  {i > 0 && <span style={{ opacity: 0.4 }}>·</span>}
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      color: "inherit",
-                      textDecoration: "none",
-                      opacity: "var(--link-opacity)",
-                      letterSpacing: 1.4,
-                    }}
-                  >
-                    {link.label.toLowerCase()}
-                  </a>
-                </span>
-              ))}
-            </div>
+          <div className="date-row">
+            {today || "\u00a0"}
+            <ThemeToggle />
+          </div>
+          <div className="brain-social">
+            {headerLinks.map((link) => (
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label.toLowerCase()}
+              </a>
+            ))}
           </div>
 
-          <div
-            className="brain-intro"
-            style={{ opacity: dreaming || hover !== null ? 0.4 : 1 }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: isMobile ? 10 : 14,
-                fontFamily: "var(--font-serif)",
-                fontSize: isMobile ? 26 : 38,
-                lineHeight: 1.05,
-                fontWeight: 300,
-                color: ICE.hi,
-                letterSpacing: -0.4,
-                fontStyle: "italic",
-              }}
-            >
-              <span>hi, I&rsquo;m sarah gu</span>
-              <Image
-                src="/sgu/sarahgu.jpg"
-                alt="Sarah Gu"
-                width={isMobile ? 38 : 52}
-                height={isMobile ? 38 : 52}
-                sizes="52px"
-                style={{
-                  width: isMobile ? 38 : 52,
-                  height: isMobile ? 38 : 52,
-                  borderRadius: "50%",
-                  objectFit: "cover",
-                  border: "0.5px solid rgba(var(--accent-rgb),0.3)",
-                  boxShadow:
-                    "0 0 24px rgba(var(--accent-rgb),0.2), inset 0 0 0 1px rgba(220, 238, 255, 0.08)",
-                  flexShrink: 0,
-                }}
-              />
-            </div>
-            <div
-              style={{
-                fontFamily: "var(--font-sans)",
-                fontSize: isMobile ? 12 : 13,
-                lineHeight: 1.5,
-                color: ICE.mid,
-                fontWeight: 300,
-                letterSpacing: 0.2,
-                maxWidth: 560,
-                margin: isMobile ? "8px auto 0" : "12px auto 0",
-                textWrap: "balance",
-              }}
-            >
-              software engineer in san francisco.
-            </div>
+          <div className="brain-intro" style={{ opacity: dreaming || hover !== null ? 0.4 : 1 }}>
+            <h1>
+              hi, I&rsquo;m sarah gu
+              <Image src="/sgu/sarahgu.jpg" alt="" width={56} height={56} sizes="56px" priority />
+            </h1>
+            <p>software engineer in san francisco.</p>
           </div>
 
           <div className="brain-scene">
